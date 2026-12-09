@@ -4,6 +4,13 @@ All notable changes to BetterCallClaude will be documented in this file.
 
 ---
 
+## [5.0.1] - 2026-12-09
+
+### Fixed
+- **Agents can use desktop connectors with generated UUID names** — removed the exact-name MCP `tools:` allow-lists from 21 connector-dependent agent definitions so they inherit the session's MCP tools. `web-research-specialist` retains its static Read/Grep/Glob/Bash list to prevent inherited web access from exposing case material. The previous plugin-scoped/bare pairs could not match connector-style names such as `mcp__<uuid>__validate_citation`; agent prompts and models are unchanged. The frontmatter generator covers commands/skills only, and CI rejects MCP agent allow-lists.
+- **Doctor distinguishes routing failures** — Step 3 now separates an agent/main-session naming mismatch from an absent main-session tool and from a reached tool whose call failed.
+- **Legal-persona no longer returns `{}` for async tools** — a companion change in [`fedec65/BetterCallClaudeMCP`](https://github.com/fedec65/BetterCallClaudeMCP) (not in the plugin ZIP; requires service deployment) awaits `legal_analyze` and `legal_draft` before JSON serialization in the stdio and HTTP handlers. This was a Promise-serialization bug, not an MCP sampling/client-capability issue; transport-level regression tests cover both servers.
+
 ## [5.0.0] - 2026-11-26
 
 ### Changed

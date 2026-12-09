@@ -28,7 +28,7 @@ been split out into a separate repo:
 bettercallclaude/           The Cowork Desktop / Claude Code plugin itself.
 ├── .claude-plugin/         plugin.json + marketplace.json. Schema-validated in CI.
 ├── .mcp.json               MCP server declarations. Remote URLs only.
-├── agents/                 22 subagent prompts. YAML frontmatter: name, description, model, tools.
+├── agents/                 22 subagent prompts. 21 inherit tools; web-research has a static list.
 ├── commands/               31 slash commands.
 ├── skills/                 18 skills (SKILL.md per directory).
 ├── hooks/                  Cowork Desktop hooks. Entrypoint for privacy protection.
@@ -153,8 +153,11 @@ Expected: no output. Historical mentions in CHANGELOG, marketing, docs, and
   selected for the main conversation; no per-agent tier pinning. Declaring
   the field explicitly keeps the intent visible — omitting it is not
   equivalent on every host, so don't leave it out.
-- **Agents that spawn subagents must list `Task` as a tool.** The prompt
-  alone is not enough; the subagent-runtime checks the tool list.
+- **Connector-dependent agents omit `tools:` and inherit the session's tools.**
+  Exact-name MCP allow-lists cannot match desktop connectors registered as
+  `mcp__<uuid>__<tool>`. Inheritance also covers `Task` where the host permits
+  it. The only exception is `web-research-specialist`, which keeps its static
+  Read/Grep/Glob/Bash list to prevent unfiltered external searches.
 - **Do not use `${user_config.*}` anywhere in `.mcp.json`.** Cowork Desktop's
   host bridge does not resolve user_config substitution: a server whose entry
   references it — in `url:`, `env:`, `args:`, or `headers:` — is **dropped

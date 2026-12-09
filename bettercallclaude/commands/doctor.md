@@ -72,10 +72,12 @@ Dispatch the plugin's citation specialist agent via the Task tool (use its scope
 
 > Call the legal-citations MCP tool whose name ends in `validate_citation` with the citation "BGE 145 III 229". Do not use any other tool. Report back ONLY: (1) the exact tool name you called, (2) "OK" plus the returned citation, or the verbatim error message.
 
-Interpret the result:
+Interpret the result together with the Step 2 legal-citations probe:
 
 - Agent reports a tool name + "OK" → agent route healthy; note "Route agent: OK".
-- Agent reports "No such tool available" (or cannot find any MCP tool ending in `validate_citation`) → **agent route broken**: plugin agents cannot reach the connectors even though the main session can. Tell the user to update BetterCallClaude to the latest version and re-run `/bettercallclaude:doctor`; if the problem persists, report it at https://github.com/fedec65/bettercallclaude/issues including this output.
+- Step 2 found `validate_citation` in the **main session**, but the agent reports "No such tool available" or cannot find any MCP tool ending in `validate_citation` → **Route agent: FAIL — naming mismatch**. The tool is visible in the main session but not in the agent. On releases before 5.0.1, check the agent's exact-name allow-list; on 5.0.1+, this means the host did not make inherited connector tools available to the agent, not that the agent has an allow-list mismatch. Do not report the connector as offline. Update only if running an older release; otherwise report it at https://github.com/fedec65/bettercallclaude/issues including this output.
+- Step 2 also could not find `validate_citation` in the main session → **Route agent: FAIL — tool absent**. The legal-citations connector is disconnected or unavailable; this is not an agent naming mismatch. Follow the connector guidance in Step 5.
+- Agent reports an exact tool name but the call returns an error → **Route agent: FAIL — tool call failed**. The agent can reach the tool, so this is not a naming mismatch; report the verbatim service error and apply the Backend Error Reference.
 - The Task tool is not available in the current context (e.g. inside a nested session) → mark the route as "non verificabile" and hint to re-run `/bettercallclaude:doctor` in a fresh top-level session.
 
 ## Step 4: Display Results
