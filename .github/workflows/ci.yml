@@ -108,6 +108,9 @@ jobs:
       - name: Check MCP tool-name parity
         run: node scripts/check-tool-names.js
 
+      - name: Check agent tool inheritance and doctor diagnostics
+        run: node scripts/check-tool-names.test.js
+
       - name: Run privacy tests
         run: node bettercallclaude/scripts/privacy-check.test.js
 
