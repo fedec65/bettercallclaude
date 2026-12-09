@@ -1,19 +1,17 @@
 #!/usr/bin/env node
 /**
- * Check MCP tool-name parity in `tools:` frontmatter of agents, commands, and skills.
+ * Check connector-independent agent inheritance and MCP tool-name parity in
+ * `tools:` frontmatter of commands and skills.
  *
- * Every MCP entry whitelisted under one naming convention must also be whitelisted
- * under the other:
+ * Agents must omit `tools:` so they inherit plugin tools and desktop connectors
+ * with generated UUID names. Command/skill MCP entries must include both forms:
  *   scoped (Claude Code CLI / current Cowork): mcp__plugin_bettercallclaude_<server>__<tool>
  *   bare   (older Cowork Desktop builds):       mcp__<server>__<tool>
- *
- * A missing twin silently strips the tool from the agent's allowlist on the host that
- * uses the other convention — the v4.11.5 "No such tool available" regression.
  *
  * Usage:
  *   node scripts/check-tool-names.js            # check (exit 1 on violation)
  *
- * To regenerate a file's tools: block, see scripts/generate-tool-frontmatter.js.
+ * To regenerate a command/skill tools: block, see scripts/generate-tool-frontmatter.js.
  */
 
 const fs = require('fs');
@@ -22,8 +20,8 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const pluginDir = path.join(root, 'bettercallclaude');
 
+const AGENTS_DIR = path.join(pluginDir, 'agents');
 const TARGETS = [
-  path.join(pluginDir, 'agents'),
   path.join(pluginDir, 'commands'),
   path.join(pluginDir, 'skills'),
 ];
@@ -61,7 +59,12 @@ function extractToolsList(content) {
       if (/^\S/.test(line)) break;
     }
   }
-  return tools;
+  return inTools ? tools : null;
+}
+
+function hasToolsKey(content) {
+  const fm = content.match(/^---\n([\s\S]*?)\n---\n/);
+  return fm !== null && /^tools:/m.test(fm[1]);
 }
 
 function parseMcpEntry(entry) {
@@ -89,6 +92,16 @@ function twinOf(e) {
 let filesChecked = 0;
 let mcpEntries = 0;
 const violations = [];
+const agentFiles = collectFiles(AGENTS_DIR);
+const agentAllowlists = agentFiles.filter((file) =>
+  hasToolsKey(fs.readFileSync(file, 'utf8'))
+);
+
+if (agentAllowlists.length) {
+  console.error('FAIL: agents must omit tools: and inherit connector-independent tool names:\n');
+  for (const file of agentAllowlists) console.error(`  ${path.relative(root, file)}`);
+  process.exit(1);
+}
 
 for (const dir of TARGETS) {
   if (!fs.existsSync(dir)) continue;
@@ -121,4 +134,4 @@ if (violations.length) {
   process.exit(1);
 }
 
-console.log(`OK: ${filesChecked} files checked, ${mcpEntries} MCP entries, all paired under both naming conventions.`);
+console.log(`OK: ${agentFiles.length} agents inherit tools; ${filesChecked} command/skill files checked, ${mcpEntries} MCP entries paired under both plugin naming conventions.`);

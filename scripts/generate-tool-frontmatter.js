@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Generate and apply `tools:` YAML frontmatter for agents, skills, and commands.
+ * Generate and apply `tools:` YAML frontmatter for skills and commands.
  *
- * Every MCP tool is emitted under BOTH naming conventions, because hosts
- * disagree on how plugin MCP servers are registered:
+ * Agents are deliberately excluded: omitting `tools:` lets them inherit every
+ * tool, including desktop connectors whose names contain a generated UUID.
+ *
+ * Every MCP tool in commands/skills is emitted under BOTH plugin naming
+ * conventions, because hosts disagree on how plugin MCP servers are registered:
  *   - mcp__plugin_bettercallclaude_<server>__<tool>  (Cowork Desktop, most installs)
  *   - mcp__<server>__<tool>                          (some Cowork installs, Claude Code CLI)
- * A whitelist entry that matches no registered tool is inert, so listing both
- * forms is safe on every host (verified: agents with fully mismatched tool
- * lists still ran, just without MCP access).
  *
  * Usage:
  *   node scripts/generate-tool-frontmatter.js          # dry-run (print only)
@@ -17,15 +17,13 @@
  * Files that already have a `tools:` block keep their curated list verbatim;
  * each prefixed MCP entry gets its unprefixed twin inserted right after it
  * (idempotent, order-preserving). Files without a `tools:` block get one
- * computed from their body text (agents are never recomputed — their lists
- * are hand-curated).
+ * computed from their body text.
  */
 
 const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const agentsDir = path.join(root, 'bettercallclaude', 'agents');
 const skillsDir = path.join(root, 'bettercallclaude', 'skills');
 const commandsDir = path.join(root, 'bettercallclaude', 'commands');
 const apply = process.argv.includes('--apply');
@@ -230,16 +228,6 @@ function commandTools(cmdFile) {
   return [...tools];
 }
 
-// Agents: transform the curated list only (add twins), never recompute.
-function agentTools(agentFile) {
-  const content = readFile(agentFile);
-  const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n/);
-  if (!fmMatch) return { error: 'no frontmatter' };
-  const existing = parseTools(fmMatch[1]);
-  if (!existing) return { error: 'no tools block' };
-  return { tools: dualizeTools(existing) };
-}
-
 // Skills/commands: keep an existing curated list (dualize it); compute one
 // from body text only when absent.
 function fileTools(filePath, compute) {
@@ -276,18 +264,6 @@ console.log(`Mode: ${apply ? 'APPLY' : 'DRY RUN'}\n`);
 
 let ok = 0;
 let fail = 0;
-
-for (const agentFile of fs.readdirSync(agentsDir).filter((f) => f.endsWith('.md'))) {
-  const agentPath = path.join(agentsDir, agentFile);
-  const r = agentTools(agentPath);
-  if (r.error) {
-    console.error(`Skipping ${agentFile}: ${r.error}`);
-    fail++;
-    continue;
-  }
-  if (processFile(agentPath, r.tools)) ok++;
-  else fail++;
-}
 
 for (const skillDir of fs.readdirSync(skillsDir)) {
   const skillPath = path.join(skillsDir, skillDir, 'SKILL.md');

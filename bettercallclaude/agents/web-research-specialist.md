@@ -2,11 +2,6 @@
 name: web-research-specialist
 description: "Synthesizes approved material collected in the main Claude Desktop session from login-protected legal websites. Receives a site, research question, and provenance-rich material from the user or another BetterCallClaude agent, and returns a sourced, dated memo without requiring browser tools in the subagent."
 model: inherit
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
 ---
 
 # Web Research Specialist Agent

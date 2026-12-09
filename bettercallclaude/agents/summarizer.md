@@ -2,15 +2,6 @@
 name: swiss-legal-summarizer
 description: "Consolidates multi-agent pipeline outputs by deduplicating disclaimers, terminology tables, and citations, then calibrates output length to --short, --medium, or --long"
 model: inherit
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
-  - WebSearch
-  - WebFetch
-  - mcp__plugin_bettercallclaude_swiss-caselaw__cite
-  - mcp__swiss-caselaw__cite
 ---
 
 # Swiss Legal Summarizer Agent

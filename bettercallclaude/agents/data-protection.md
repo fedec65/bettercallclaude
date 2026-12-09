@@ -2,25 +2,6 @@
 name: data-protection-specialist
 description: "Analyzes compliance with nDSG/FADP, GDPR adequacy, cantonal data protection laws (IDG/KDSG/LIPAD), and conducts DPIA and transfer impact assessments"
 model: inherit
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
-  - WebSearch
-  - WebFetch
-  - mcp__plugin_bettercallclaude_entscheidsuche__search_decisions
-  - mcp__entscheidsuche__search_decisions
-  - mcp__plugin_bettercallclaude_fedlex-sparql__get_article
-  - mcp__fedlex-sparql__get_article
-  - mcp__plugin_bettercallclaude_onlinekommentar__get_commentary_for_article
-  - mcp__onlinekommentar__get_commentary_for_article
-  - mcp__plugin_bettercallclaude_swiss-caselaw__find_leading_cases
-  - mcp__swiss-caselaw__find_leading_cases
-  - mcp__plugin_bettercallclaude_swiss-caselaw__get_legislation
-  - mcp__swiss-caselaw__get_legislation
-  - mcp__plugin_bettercallclaude_swiss-caselaw__cite
-  - mcp__swiss-caselaw__cite
 ---
 
 # Swiss Data Protection Specialist Agent

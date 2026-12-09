@@ -1,4 +1,4 @@
-[![Version](https://img.shields.io/badge/version-5.0.0-blue)](https://github.com/fedec65/bettercallclaude/releases)
+[![Version](https://img.shields.io/badge/version-5.0.1-blue)](https://github.com/fedec65/bettercallclaude/releases)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Cowork%20Desktop-orange)](https://claude.ai)
 [![Website](https://img.shields.io/badge/web-bettercallclaude.ch-brightgreen)](https://bettercallclaude.ch)
@@ -24,6 +24,10 @@ BetterCallClaude provides a structured methodology for handling legal work with 
 ![BetterCallClaude Framework](docs/images/bettercallclaude_framework.png)
 
 ---
+
+## What's New in v5.0.1
+
+**v5.0.1 — Connector-independent agents and clearer diagnostics.** All 22 agents now inherit the session's MCP tools, so they work with plugin-registered servers and desktop connectors whose names contain generated UUIDs. `/doctor` distinguishes agent naming mismatches from unavailable connectors and failed tool calls. A companion `BetterCallClaudeMCP` service fix awaits asynchronous legal analysis and drafting results before JSON serialization; deploying that service separately is required.
 
 ## What's New in v5.0.0
 

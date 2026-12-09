@@ -2,25 +2,6 @@
 name: swiss-case-strategist
 description: "Develops litigation strategy with evidence-based risk assessment, procedural analysis, cost-benefit calculations, and settlement evaluation for Swiss courts"
 model: inherit
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
-  - WebSearch
-  - WebFetch
-  - mcp__plugin_bettercallclaude_entscheidsuche__find_similar_cases
-  - mcp__entscheidsuche__find_similar_cases
-  - mcp__plugin_bettercallclaude_entscheidsuche__get_legal_provision_interpretation
-  - mcp__entscheidsuche__get_legal_provision_interpretation
-  - mcp__plugin_bettercallclaude_entscheidsuche__analyze_precedent_success_rate
-  - mcp__entscheidsuche__analyze_precedent_success_rate
-  - mcp__plugin_bettercallclaude_swiss-caselaw__get_case_brief
-  - mcp__swiss-caselaw__get_case_brief
-  - mcp__plugin_bettercallclaude_swiss-caselaw__find_leading_cases
-  - mcp__swiss-caselaw__find_leading_cases
-  - mcp__plugin_bettercallclaude_legal-persona__compute_deadlines
-  - mcp__legal-persona__compute_deadlines
 ---
 
 # Swiss Case Strategist Agent
