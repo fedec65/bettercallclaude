@@ -27,7 +27,7 @@ BetterCallClaude provides a structured methodology for handling legal work with 
 
 ## What's New in v5.0.1
 
-**v5.0.1 — Connector-independent agents and clearer diagnostics.** All 22 agents now inherit the session's MCP tools, so they work with plugin-registered servers and desktop connectors whose names contain generated UUIDs. `/doctor` distinguishes agent naming mismatches from unavailable connectors and failed tool calls. A companion `BetterCallClaudeMCP` service fix awaits asynchronous legal analysis and drafting results before JSON serialization; deploying that service separately is required.
+**v5.0.1 — Connector-independent agents and clearer diagnostics.** All 21 connector-dependent agents now inherit the session's MCP tools, so they work with plugin-registered servers and desktop connectors whose names contain generated UUIDs. The web-research specialist retains its static Read/Grep/Glob/Bash list to avoid unfiltered external searches. `/doctor` distinguishes agent naming mismatches from unavailable connectors and failed tool calls. A companion `BetterCallClaudeMCP` service fix awaits asynchronous legal analysis and drafting results before JSON serialization; deploying that service separately is required.
 
 ## What's New in v5.0.0
 

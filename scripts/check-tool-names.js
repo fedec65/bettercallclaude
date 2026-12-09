@@ -3,8 +3,10 @@
  * Check connector-independent agent inheritance and MCP tool-name parity in
  * `tools:` frontmatter of commands and skills.
  *
- * Agents must omit `tools:` so they inherit plugin tools and desktop connectors
- * with generated UUID names. Command/skill MCP entries must include both forms:
+ * Connector-dependent agents omit `tools:` so they inherit plugin tools and
+ * desktop connectors with generated UUID names. The web-research specialist
+ * keeps its static Read/Grep/Glob/Bash list to avoid unfiltered web access.
+ * Command/skill MCP entries must include both forms:
  *   scoped (Claude Code CLI / current Cowork): mcp__plugin_bettercallclaude_<server>__<tool>
  *   bare   (older Cowork Desktop builds):       mcp__<server>__<tool>
  *
@@ -93,15 +95,21 @@ let filesChecked = 0;
 let mcpEntries = 0;
 const violations = [];
 const agentFiles = collectFiles(AGENTS_DIR);
-const agentAllowlists = agentFiles.filter((file) =>
-  hasToolsKey(fs.readFileSync(file, 'utf8'))
-);
+const agentContents = agentFiles.map((file) => ({ file, content: fs.readFileSync(file, 'utf8') }));
+const agentAllowlists = agentContents.filter(({ file, content }) => {
+  if (!hasToolsKey(content)) return false;
+  if (path.basename(file) !== 'web-research-specialist.md') return true;
+  const tools = extractToolsList(content);
+  return !tools || tools.join(',') !== 'Read,Grep,Glob,Bash';
+});
 
 if (agentAllowlists.length) {
-  console.error('FAIL: agents must omit tools: and inherit connector-independent tool names:\n');
-  for (const file of agentAllowlists) console.error(`  ${path.relative(root, file)}`);
+  console.error('FAIL: connector-dependent agents must inherit tools; only web-research-specialist may keep Read/Grep/Glob/Bash:\n');
+  for (const { file } of agentAllowlists) console.error(`  ${path.relative(root, file)}`);
   process.exit(1);
 }
+
+const inheritedAgents = agentContents.filter(({ content }) => !hasToolsKey(content)).length;
 
 for (const dir of TARGETS) {
   if (!fs.existsSync(dir)) continue;
@@ -134,4 +142,4 @@ if (violations.length) {
   process.exit(1);
 }
 
-console.log(`OK: ${agentFiles.length} agents inherit tools; ${filesChecked} command/skill files checked, ${mcpEntries} MCP entries paired under both plugin naming conventions.`);
+console.log(`OK: ${inheritedAgents} agents inherit tools; ${agentFiles.length - inheritedAgents} static-only agent checked; ${filesChecked} command/skill files checked, ${mcpEntries} MCP entries paired under both plugin naming conventions.`);

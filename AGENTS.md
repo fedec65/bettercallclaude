@@ -5,7 +5,7 @@
 > **Language**: English (primary), German/French/Italian (legal terminology)  
 
 ## Recent work (session memory)
-- **2026-12-09 — connector-independent agent tools**: all 22 agents omit `tools:` so they inherit plugin-scoped, bare, and desktop UUID-qualified MCP tools. Exact-name agent allow-lists cannot cover connector-generated names. `generate-tool-frontmatter.js` now handles commands/skills only; `check-tool-names.js` rejects agent allow-lists and retains dual-name parity checks for commands/skills. Doctor Step 3 distinguishes naming mismatch, absent main-session tool, and tool-call failure. Companion `BetterCallClaudeMCP` change (separate repo, deployment required): stdio/HTTP handlers now await async `legal_analyze` and `legal_draft`; serializing their Promises caused `{}`, with no MCP sampling dependency.
+- **2026-12-09 — connector-independent agent tools**: 21 connector-dependent agents omit `tools:` so they inherit plugin-scoped, bare, and desktop UUID-qualified MCP tools. `web-research-specialist` keeps its static Read/Grep/Glob/Bash list so inherited WebSearch cannot expose case material. Exact-name MCP allow-lists cannot cover connector-generated names. `generate-tool-frontmatter.js` now handles commands/skills only; `check-tool-names.js` rejects agent allow-lists and retains dual-name parity checks for commands/skills. Doctor Step 3 distinguishes naming mismatch, absent main-session tool, and tool-call failure. Companion `BetterCallClaudeMCP` change (separate repo, deployment required): stdio/HTTP handlers now await async `legal_analyze` and `legal_draft`; serializing their Promises caused `{}`, with no MCP sampling dependency.
 
 - **2026-11-26 — v5.0.0 prepared**: canonical plugin becomes remote-only. The bundled local Ollama STDIO server is removed from the shipped plugin; `.mcp.json` now declares nine remote MCP servers only (eight HTTP on `mcp.bettercallclaude.ch` + `swiss-caselaw` SSE on `mcp.opencaselaw.ch`). Optional local privacy classification can be built from `mcp-servers-src/ollama` and registered in a separate manual MCP configuration. Documentation (README, CONNECTORS, PRIVACY, AGENT_ARCHITECTURE, SUBMISSION_MATERIALS, AGENTS, CONTRIBUTING, SECURITY) aligned to the remote-only canonical packaging plus optional manual Ollama path. Hook filename corrected to `privacy-check.js`.
 
@@ -174,7 +174,7 @@ bash scripts/package-plugin.sh
 
 ### YAML Frontmatter (Agents/Commands/Skills)
 
-All markdown files in `agents/`, `commands/`, and `skills/` must include YAML frontmatter. Agents omit `tools:` so they inherit all session tools, including desktop connectors with generated UUID names:
+All markdown files in `agents/`, `commands/`, and `skills/` must include YAML frontmatter. Connector-dependent agents omit `tools:` so they inherit all session tools, including desktop connectors with generated UUID names. `web-research-specialist` instead keeps its static Read/Grep/Glob/Bash list:
 
 ```yaml
 ---
@@ -220,7 +220,7 @@ The CI pipeline (`/.github/workflows/ci.yml`) validates:
 5. **`.mcp.json` configuration** — servers are declared
 6. **Hook command quoting** — `${CLAUDE_PLUGIN_ROOT}` is properly quoted in hooks, timeline command, and chronology skill
 7. **Skill frontmatter** — every `bettercallclaude/skills/*/SKILL.md` has YAML frontmatter
-8. **MCP tool routing** — agents inherit tools and command/skill names have parity (`scripts/check-tool-names.js` and `.test.js`)
+8. **MCP tool routing** — connector agents inherit tools, web research stays static-only, and command/skill names have parity (`scripts/check-tool-names.js` and `.test.js`)
 9. **Privacy tests** — `bettercallclaude/scripts/privacy-check.test.js`
 10. **Packaging / ZIP audit** — `bash scripts/package-plugin.sh`
 
