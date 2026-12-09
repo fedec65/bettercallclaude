@@ -30,6 +30,7 @@ assert.match(doctor, /Route agent: FAIL — naming mismatch/);
 assert.match(doctor, /Route agent: FAIL — tool absent/);
 assert.match(doctor, /main session.*validate_citation/i);
 assert.match(doctor, /tool call failed/i);
+assert.match(doctor, /host-side lookup errors/);
 assert.match(doctor, /5\.0\.1\+.*inherited connector tools/);
 
 const generator = execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tool-frontmatter.js')], {
