@@ -201,7 +201,7 @@ Host/plugin versions and isolated profile:
 
 ### Scenario 2 — Real cloud-backed work (user-observed)
 
-- `Art. 257 OR` research returned MCP sources; existence of **BGE 145 III 229** was confirmed.
+- `Art. 257 OR` research returned MCP sources. Subsequent verification established that **BGE 145 III 229** is not a standalone decision: page 229 lies inside **BGE 145 III 225**, which is the verified positive control.
 - `/legal-loop <confirmed-goal-id> --dry-run` on the non-privileged Goal Record at `.smoke/citations.md` in **balanced** mode completed the legal-loop dry-run work+verdict with `classifier: none`, real MCP results, and no unavailable-Ollama error.
 - The same permitted cloud path completed in **cloud** mode.
 

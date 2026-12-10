@@ -438,10 +438,10 @@ All commands work seamlessly in **DE/FR/IT/EN**:
 ```
 
 **Citation Formats Adapt**:
-- German: Art. 1 Abs. 2 OR | BGE 145 III 229
-- French: art. 1 al. 2 CO | ATF 145 III 229
-- Italian: art. 1 cpv. 2 CO | DTF 145 III 229
-- English: Art. 1 para. 2 OR | BGE 145 III 229
+- German: Art. 1 Abs. 2 OR | BGE 145 III 225
+- French: art. 1 al. 2 CO | ATF 145 III 225
+- Italian: art. 1 cpv. 2 CO | DTF 145 III 225
+- English: Art. 1 para. 2 OR | BGE 145 III 225
 
 ---
 

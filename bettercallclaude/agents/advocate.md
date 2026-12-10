@@ -60,14 +60,14 @@ position: "pro"
 arguments:
   - argument_id: "ARG_001"
     statutory_basis: ["Art. 97 Abs. 1 OR"]
-    precedents: ["BGE 145 III 229 E. 4.2"]
+    precedents: ["BGE 145 III 225 E. 4.2"]
     reasoning: "Full legal reasoning text (Gutachtenstil)..."
     strength: 0.85
   # ... additional arguments
 citations:
   - citation_id: "CIT_001"
     type: "bge"          # "bge" | "statute" | "doctrine"
-    reference: "BGE 145 III 229 E. 4.2"
+    reference: "BGE 145 III 225 E. 4.2"
     verified: true
   - citation_id: "CIT_002"
     type: "statute"

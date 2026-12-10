@@ -4,6 +4,11 @@ All notable changes to BetterCallClaude will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Replaced the nonexistent standalone citation sample `BGE 145 III 229` with verified **BGE 145 III 225** in doctor, agent/skill examples, and connector documentation. Page 229 is internal to BGE 145 III 225; it is not a separate decision.
+
 ## [5.0.1] - 2026-12-09
 
 ### Fixed
