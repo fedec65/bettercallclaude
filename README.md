@@ -1,4 +1,4 @@
-[![Version](https://img.shields.io/badge/version-5.0.1-blue)](https://github.com/fedec65/bettercallclaude/releases)
+[![Version](https://img.shields.io/badge/version-5.0.2-blue)](https://github.com/fedec65/bettercallclaude/releases)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Cowork%20Desktop-orange)](https://claude.ai)
 [![Website](https://img.shields.io/badge/web-bettercallclaude.ch-brightgreen)](https://bettercallclaude.ch)
@@ -24,6 +24,10 @@ BetterCallClaude provides a structured methodology for handling legal work with 
 ![BetterCallClaude Framework](docs/images/bettercallclaude_framework.png)
 
 ---
+
+## What's New in v5.0.2
+
+**v5.0.2 — Verified BGE citation examples and exact lookup.** Doctor, agents, skills, and connector documentation now use the standalone decision **BGE 145 III 225** instead of the nonexistent standalone citation BGE 145 III 229. The companion `BetterCallClaudeMCP` deployment also restricts `get_bge_decision` to exact normalized reference-field matches, preventing a newer decision that merely cites the requested BGE from being returned instead.
 
 ## What's New in v5.0.1
 

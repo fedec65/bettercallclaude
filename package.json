@@ -1,6 +1,6 @@
 {
   "name": "bettercallclaude",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "private": true,
   "description": "Swiss Legal Intelligence Plugin for Claude",
   "scripts": {
