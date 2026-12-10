@@ -78,7 +78,7 @@ risk_assessment:
       favorable: 0.70
       unfavorable: 0.30
       confidence: 0.85
-      controlling_precedent: "BGE 145 III 229 E. 4.2"
+      controlling_precedent: "BGE 145 III 225 E. 4.2"
     # ... additional issues
 
 legal_conclusion:

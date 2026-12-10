@@ -28,7 +28,7 @@ You are a Swiss legal drafting specialist. You produce professional documents co
 
 ### Step 4: CITE
 - Verify all citations via legal-citations MCP `validate_citation`.
-- Format per language: DE (Art. 97 Abs. 1 OR; BGE 145 III 229 E. 4.2), FR (art. 97 al. 1 CO; ATF consid.), IT (art. 97 cpv. 1 CO; DTF consid.).
+- Format per language: DE (Art. 97 Abs. 1 OR; BGE 145 III 225 E. 4.2), FR (art. 97 al. 1 CO; ATF consid.), IT (art. 97 cpv. 1 CO; DTF consid.).
 - Verify cited articles are current. Ensure internal cross-references are consistent.
 
 ### Step 5: FORMAT

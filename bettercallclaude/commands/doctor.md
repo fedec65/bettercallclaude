@@ -62,7 +62,7 @@ For each of the **9 required remote MCP servers**, use a **two-stage approach**:
 | workflows-ch | Flussi di lavoro personalizzati | `list_workflows` with `{"user_id": "default"}` |
 | swiss-caselaw | Giurisprudenza, catene citazioni, dottrina | `search_decisions` (minimal) |
 
-Then check the **optional local classifier** separately: if `ollama_classify_privacy` is available, probe it with the fixed public sample `BGE 145 III 229`; a successful result means `classifier: ollama`. Use `ollama_check_status` only to report daemon health (`configured`, `not responding`, or `not configured`) — a stopped daemon does not make offline classification unavailable. Do not count this in the remote health score.
+Then check the **optional local classifier** separately: if `ollama_classify_privacy` is available, probe it with the fixed public sample `BGE 145 III 225`; a successful result means `classifier: ollama`. Use `ollama_check_status` only to report daemon health (`configured`, `not responding`, or `not configured`) — a stopped daemon does not make offline classification unavailable. Do not count this in the remote health score.
 
 ## Step 3: Agent Route Probe
 
@@ -70,7 +70,7 @@ Steps 1–2 verify the connectors from the **main session**. This step verifies 
 
 Dispatch the plugin's citation specialist agent via the Task tool (use its scoped name, e.g. `bettercallclaude:citation-specialist`) with exactly this prompt:
 
-> Call the legal-citations MCP tool whose name ends in `validate_citation` with the citation "BGE 145 III 229". Do not use any other tool. Report back ONLY: (1) the exact tool name you called, (2) "OK" plus the returned citation, or the verbatim error message.
+> Call the legal-citations MCP tool whose name ends in `validate_citation` with the citation "BGE 145 III 225". Do not use any other tool. Report back ONLY: (1) the exact tool name you called, (2) "OK" plus the returned citation, or the verbatim error message.
 
 Interpret the result together with the Step 2 legal-citations probe:
 
