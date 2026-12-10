@@ -4,10 +4,11 @@ All notable changes to BetterCallClaude will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [5.0.2] - 2026-12-10
 
 ### Fixed
 - Replaced the nonexistent standalone citation sample `BGE 145 III 229` with verified **BGE 145 III 225** in doctor, agent/skill examples, and connector documentation. Page 229 is internal to BGE 145 III 225; it is not a separate decision.
+- **Exact BGE lookup in the companion MCP service** — `get_bge_decision` now searches only the reference field for the requested Federal Supreme Court citation and rejects partial or full-text matches. This prevents a newer decision citing the requested BGE from being returned instead. The fix is deployed separately from [`fedec65/BetterCallClaudeMCP`](https://github.com/fedec65/BetterCallClaudeMCP) and is not bundled in the plugin ZIP.
 
 ## [5.0.1] - 2026-12-09
 

@@ -1,10 +1,11 @@
 # BetterCallClaude - Agent Guide
 
-> **Version**: 5.0.1
+> **Version**: 5.0.2
 > **License**: AGPL-3.0  
 > **Language**: English (primary), German/French/Italian (legal terminology)  
 
 ## Recent work (session memory)
+- **2026-12-10 — v5.0.2 prepared**: doctor and legal examples use the standalone decision BGE 145 III 225 (pinpoint E. 4.2 S. 237); BGE 145 III 229 is only a page inside that decision, not a separate citation. Companion MCP PR #53 restricts `get_bge_decision` to exact normalized reference-field matches so a newer decision citing the requested BGE cannot be returned instead. Railway deployment `d5692059-d27a-42b5-915b-a6b1b20d3479` for merge `c6892c6` succeeded.
 - **2026-12-09 — connector-independent agent tools**: 21 connector-dependent agents omit `tools:` so they inherit plugin-scoped, bare, and desktop UUID-qualified MCP tools. `web-research-specialist` keeps its static Read/Grep/Glob/Bash list so inherited WebSearch cannot expose case material. Exact-name MCP allow-lists cannot cover connector-generated names. `generate-tool-frontmatter.js` now handles commands/skills only; `check-tool-names.js` rejects agent allow-lists and retains dual-name parity checks for commands/skills. Doctor Step 3 distinguishes naming mismatch, absent main-session tool, and tool-call failure. Companion `BetterCallClaudeMCP` change (separate repo, deployment required): stdio/HTTP handlers now await async `legal_analyze` and `legal_draft`; serializing their Promises caused `{}`, with no MCP sampling dependency.
 
 - **2026-11-26 — v5.0.0 prepared**: canonical plugin becomes remote-only. The bundled local Ollama STDIO server is removed from the shipped plugin; `.mcp.json` now declares nine remote MCP servers only (eight HTTP on `mcp.bettercallclaude.ch` + `swiss-caselaw` SSE on `mcp.opencaselaw.ch`). Optional local privacy classification can be built from `mcp-servers-src/ollama` and registered in a separate manual MCP configuration. Documentation (README, CONNECTORS, PRIVACY, AGENT_ARCHITECTURE, SUBMISSION_MATERIALS, AGENTS, CONTRIBUTING, SECURITY) aligned to the remote-only canonical packaging plus optional manual Ollama path. Hook filename corrected to `privacy-check.js`.
