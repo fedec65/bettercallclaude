@@ -1,304 +1,115 @@
-# Claude Cowork Plugin Update Issue: Pro Plan GitHub-Synced Marketplaces
+# Cowork Plugin Updates: Missing Update Button or Stale Version
 
-**Last Updated:** April 2, 2026  
-**Affected Users:** Claude Pro plan users with GitHub-synced personal marketplaces  
-**Platforms:** macOS, Windows, Linux  
-**Status:** Known issue, workaround available
+**Last verified:** December 18, 2026
+**Applies to:** BetterCallClaude installed in Claude Cowork from a GitHub-synced marketplace
+**Platforms:** macOS and Windows
 
----
+## Summary
 
-## What Happened?
+Some Cowork users cannot update BetterCallClaude because the **Update** button is missing or disabled, or because Cowork continues to show an old version after a new release.
 
-If you've noticed that the **"Update" button has disappeared** from your GitHub-synced marketplace plugins in Claude Cowork, you're not alone. This is a confirmed issue affecting Pro plan users following the February 2026 Cowork platform restructuring.
+This is a Cowork plugin-marketplace issue, not a missing BetterCallClaude release. At the last verification, both release manifests correctly declared version **5.0.2**:
 
-### Key Changes (February 2026 Update)
+- `.claude-plugin/marketplace.json`
+- `bettercallclaude/.claude-plugin/plugin.json`
 
-- **Organization Settings removed from Pro plans**: The "Update" button for GitHub-synced marketplaces was moved to **Organization Settings > Plugins**, which is **only available on Team and Enterprise plans**
-- **UI restructuring**: The plugin management interface was consolidated into the "Customize" menu, but the sync controls didn't make the transition for Pro users
-- **Underlying sync bug**: Even when the Update button was visible, it wasn't properly executing `git pull` (see [Issue #41885](https://github.com/anthropics/claude-code/issues/41885))
+Publishing another version bump alone does not repair an affected Cowork installation.
 
----
+## Why It Happens
 
-## Who Is Affected?
+Two related problems affect GitHub-synced marketplaces:
 
-✅ **You ARE affected if:**
-- You're on a **Claude Pro plan** (not Team/Enterprise)
-- You're using a **GitHub-synced personal marketplace** (like "Bettercallclaude")
-- You previously saw an "Update" button but it's now missing
-- Your plugins aren't reflecting the latest changes from your GitHub repository
+1. **Personal-marketplace update controls can be unavailable.** After Cowork's plugin UI restructuring, Pro users may no longer have a working update action under **Customize → Personal**. The documented marketplace **Update/Re-sync** control for organization-managed plugins is under **Organization settings → Plugins & skills → Marketplaces**, which is available to Team and Enterprise owners.
+2. **Cowork's cached repository can remain stale.** Cowork keeps its own Git clone of the marketplace. In affected installations, checking for updates refreshes metadata or fetches remote refs without advancing the local checkout. Cowork then compares the installed plugin with an old manifest and does not detect the new release.
 
-❌ **You are NOT affected if:**
-- You're on a **Team or Enterprise plan** (use Organization Settings > Plugins)
-- You're using **manual/ZIP-upload marketplaces** (update by re-uploading with the same name)
-- You're using **Anthropic's official public marketplaces**
+The repository checkout on a developer's computer and Cowork's marketplace cache are separate. Updating one does not update the other.
 
----
+Upstream reports:
 
-## Why This Happened
+- [anthropics/claude-code#41885](https://github.com/anthropics/claude-code/issues/41885) — marketplace sync fetches but does not pull, leaving the local branch behind.
+- [anthropics/claude-code#41699](https://github.com/anthropics/claude-code/issues/41699) — Cowork's clone stays at its original commit and the Update button remains disabled.
+- [anthropics/claude-code#38185](https://github.com/anthropics/claude-code/issues/38185) — the Personal tab fails to load, blocking access to update controls.
+- [anthropics/claude-code#54790](https://github.com/anthropics/claude-code/issues/54790) — Cowork keeps serving a stale listing and offers only Uninstall.
 
-### The Technical Issue
+Some reports were automatically closed for inactivity; that does not establish that the underlying behavior was fixed. Anthropic's current [organization plugin documentation](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization) describes the separate organization update flow.
 
-When you connect a GitHub repository as a marketplace:
+## Workaround for Personal and Pro Users
 
-1. Claude performs an initial `git clone` of your repository
-2. **The problem**: The auto-sync mechanism runs `git fetch` but **never runs `git pull`**
-3. Result: Your local clone stays frozen at the initial commit, even after clicking "Update"
+First, preserve any local plugin settings or customizations. Removing a marketplace can remove or uninstall its plugins.
 
-This bug exists in both:
-- Claude Desktop (Cowork interface)
-- Claude Code CLI plugin system
+### Option A: Remove and re-add the marketplace
 
----
+This normally forces Cowork to create a fresh clone:
 
-## Platform-Specific File Locations
+1. Open **Cowork → Customize → Browse plugins → Personal**.
+2. Remove the BetterCallClaude marketplace.
+3. Choose **+ → Add marketplace from GitHub**.
+4. Enter `fedec65/bettercallclaude` and sync it.
+5. Install BetterCallClaude again.
+6. Restart Claude Desktop or start a new Cowork session.
 
-### macOS Path
+Some Cowork versions retain stale state even after re-adding a marketplace. If the version is still old, use Option B.
+
+### Option B: Upload the release ZIP
+
+1. Download `bettercallclaude-<version>.zip` from the [latest BetterCallClaude release](https://github.com/fedec65/bettercallclaude/releases/latest).
+2. In Cowork's plugin management UI, choose **Upload plugin** and select the ZIP.
+3. Restart Claude Desktop or start a new Cowork session.
+
+A manually uploaded plugin is not necessarily linked to the original GitHub marketplace for future updates. Keep the release source and version noted for the next upgrade.
+
+## Workaround for Team and Enterprise Organizations
+
+An organization owner should:
+
+1. Open **Organization settings → Plugins & skills → Marketplaces**.
+2. Select the connected BetterCallClaude marketplace.
+3. Choose **Update** or **Re-sync**.
+4. Confirm that the marketplace reports the expected version.
+5. Have members start a new session or refresh their plugins.
+
+If automatic sync is enabled but no update arrives, check the repository webhook and the Claude GitHub App permissions described in Anthropic's organization documentation.
+
+## Advanced Workaround: Pull Cowork's Cached Clone
+
+This option is for users comfortable with Git. Close Claude Desktop first, and do not delete the cache directory.
+
+### macOS
+
+The cache is normally below:
+
+```text
+~/Library/Application Support/Claude/local-agent-mode-sessions/<session>/<sub-session>/cowork_plugins/marketplaces/bettercallclaude-marketplace/
 ```
-~/Library/Application Support/Claude/local-agent-mode-sessions/
-```
 
-### Windows Path
-```
-%APPDATA%\Claude\local-agent-mode-sessions\
-```
-Full path:
-```
-C:\Users\[YourUsername]\AppData\Roaming\Claude\local-agent-mode-sessions\
-```
-
-### Linux Path
-```
-~/.config/Claude/local-agent-mode-sessions/
-```
-
----
-
-## Workaround 1: Manual Git Pull
-
-Force-update your marketplace by manually pulling the latest changes.
-
-### For macOS Users
-
-Open Terminal and run:
+From that directory, run:
 
 ```bash
-# Navigate to the Claude Cowork marketplace cache
-cd ~/Library/Application\ Support/Claude/local-agent-mode-sessions/
-
-# Find your session (most recent directory)
-ls -lt | head -n 10
-
-# Navigate into the session and marketplace (replace with your actual paths)
-cd {session-id}/{sub-id}/cowork_plugins/marketplaces/Bettercallclaude/
-
-# Pull the latest changes from GitHub
-git pull origin main
-
-# Restart Claude Desktop to see updates
+git pull --ff-only origin main
 ```
 
-**Find your marketplace automatically:**
-```bash
-find ~/Library/Application\ Support/Claude -name "Bettercallclaude" -type d 2>/dev/null
+### Windows
+
+The cache is normally below:
+
+```text
+%APPDATA%\Claude\local-agent-mode-sessions\<session>\<sub-session>\cowork_plugins\marketplaces\bettercallclaude-marketplace\
 ```
 
----
-
-### For Windows Users (PowerShell)
-
-Open PowerShell and run:
+From that directory, run:
 
 ```powershell
-# Navigate to the Claude Cowork marketplace cache
-cd $env:APPDATA\Claude\local-agent-mode-sessions\
-
-# Find your session (most recent directory)
-Get-ChildItem | Sort-Object LastWriteTime -Descending | Select-Object -First 10
-
-# Navigate into the session and marketplace (replace with your actual paths)
-cd .\{session-id}\{sub-id}\cowork_plugins\marketplaces\Bettercallclaude\
-
-# Pull the latest changes from GitHub
-git pull origin main
-
-# Restart Claude Desktop to see updates
+git pull --ff-only origin main
 ```
 
-**Find your marketplace automatically:**
-```powershell
-Get-ChildItem -Path $env:APPDATA\Claude -Recurse -Filter "Bettercallclaude" -Directory -ErrorAction SilentlyContinue
+Restart Claude Desktop after pulling. If the directory is not a Git repository or its remote does not point to `fedec65/bettercallclaude`, stop and use the remove/re-add or ZIP workaround instead.
+
+## Verify the Result
+
+Run:
+
+```text
+/bettercallclaude:version
 ```
 
----
-
-### For Windows Users (Command Prompt)
-
-Open Command Prompt (CMD) and run:
-
-```cmd
-# Navigate to the Claude Cowork marketplace cache
-cd %APPDATA%\Claude\local-agent-mode-sessions\
-
-# List directories sorted by date (newest first)
-dir /o-d
-
-# Navigate into the session and marketplace (replace with your actual paths)
-cd {session-id}\{sub-id}\cowork_plugins\marketplaces\Bettercallclaude\
-
-# Pull the latest changes from GitHub
-git pull origin main
-
-# Restart Claude Desktop to see updates
-```
-
-**Find your marketplace automatically:**
-```cmd
-dir /s /b %APPDATA%\Claude\*Bettercallclaude*
-```
-
----
-
-### For Linux Users
-
-Open Terminal and run:
-
-```bash
-# Navigate to the Claude Cowork marketplace cache
-cd ~/.config/Claude/local-agent-mode-sessions/
-
-# Find your session (most recent directory)
-ls -lt | head -n 10
-
-# Navigate into the session and marketplace
-cd {session-id}/{sub-id}/cowork_plugins/marketplaces/Bettercallclaude/
-
-# Pull the latest changes
-git pull origin main
-
-# Restart Claude Desktop to see updates
-```
-
-**Find your marketplace automatically:**
-```bash
-find ~/.config/Claude -name "Bettercallclaude" -type d 2>/dev/null
-```
-
----
-
-## Workaround 2: Remove and Re-add Marketplace
-
-This forces a fresh clone with the latest commits. **Works the same on all platforms:**
-
-1. Open Claude Desktop
-2. Go to **Customize → Plugins**
-3. Find your GitHub-synced marketplace (e.g., "Bettercallclaude")
-4. Click the **menu (⋯)** → **Remove**
-5. Click **+ → Add from GitHub**
-6. Re-enter your repository URL and reconnect
-7. Your marketplace will re-appear with the latest commits
-
-**Pro tip:** If you have automatic sync enabled in your GitHub workflow settings, you may need to re-enable it after re-adding.
-
----
-
-## Workaround 3: Use Claude Code CLI
-
-If you use the Claude Code CLI tool:
-
-### macOS/Linux:
-```bash
-cd ~/.claude/plugins/marketplaces/Bettercallclaude/
-git pull origin main
-claude plugin update adversarial-analysis@Bettercallclaude
-```
-
-### Windows:
-```powershell
-cd $env:USERPROFILE\.claude\plugins\marketplaces\Bettercallclaude\
-git pull origin main
-claude plugin update adversarial-analysis@Bettercallclaude
-```
-
-**Note:** The CLI has the same underlying bug, but manual git pull works.
-
----
-
-## How to Verify Your Update Worked
-
-After applying a workaround:
-
-1. **Check the "Last updated" timestamp**: In Customize → Skills, click on any skill. Look for the "Last updated" field in the right panel.
-
-2. **Compare with GitHub**: Check that the commit hash in your local clone matches your GitHub repository's latest commit:
-
-**macOS/Linux:**
-```bash
-git log --oneline -1
-```
-
-**Windows:**
-```powershell
-git log --oneline -1
-```
-
-3. **Test new functionality**: If you recently added new skills or modified existing ones, verify those changes appear in the skill description.
-
----
-
-## When Will This Be Fixed?
-
-Anthropic has not provided an ETA. Track these GitHub issues:
-- [Issue #41885](https://github.com/anthropics/claude-code/issues/41885) (Cowork/Desktop)
-- [Issue #41871](https://github.com/anthropics/claude-code/issues/41871) (CLI)
-
----
-
-## FAQ
-
-**Q: Will I lose my plugins if I remove and re-add the marketplace?**
-A: No. Your skills are stored in the repository. Removing only removes the local cache.
-
-**Q: Will upgrading to Team plan solve this?**
-A: Yes. Team/Enterprise plans have Organization Settings > Plugins. The underlying bug may still exist though.
-
-**Q: I'm on Windows but git isn't recognized**
-A: Install Git for Windows from git-scm.com, or use Git Bash instead of Command Prompt.
-
-**Q: Do I need to do this every time I update my GitHub repo?**
-A: Yes, until Anthropic fixes the auto-sync bug.
-
----
-
-## Quick Reference
-
-### macOS Commands Summary
-```bash
-# Find marketplace
-find ~/Library/Application\ Support/Claude -name "Bettercallclaude" -type d 2>/dev/null
-
-# Navigate and update
-cd [path-found-above]
-git pull origin main
-
-# Restart: Cmd + Q, then reopen
-```
-
-### Windows Commands Summary
-```powershell
-# Find marketplace (PowerShell)
-Get-ChildItem -Path $env:APPDATA\Claude -Recurse -Filter "Bettercallclaude" -Directory
-
-# Or CMD
-dir /s /b %APPDATA%\Claude\*Bettercallclaude*
-
-# Navigate and update
-cd [path-found-above]
-git pull origin main
-
-# Restart: Close window, quit from system tray, reopen
-```
-
----
-
-*Document version: 1.2*  
-*Last updated: April 2, 2026*
+Compare the displayed version with the [latest release](https://github.com/fedec65/bettercallclaude/releases/latest). Also confirm that recently added commands or skills appear in a new Cowork session.
