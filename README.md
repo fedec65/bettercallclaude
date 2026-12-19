@@ -87,6 +87,8 @@ BetterCallClaude provides a structured methodology for handling legal work with 
 2. Enter `fedec65/bettercallclaude` and click **Sync**
 3. Click **Install** on the BetterCallClaude card
 
+**Updating in Cowork:** If the **Update** button is missing or Cowork keeps showing an old version, this is a known Cowork issue with GitHub-synced personal marketplaces—not a missing BetterCallClaude release. Personal/Pro users can remove and re-add `fedec65/bettercallclaude` to force a fresh sync, or upload the [latest release ZIP](https://github.com/fedec65/bettercallclaude/releases/latest); Team/Enterprise owners can use **Organization settings → Plugins & skills → Marketplaces → Update/Re-sync**. Back up local settings or customizations first. See the [complete issue description and workarounds](docs/plugin-update-guide.md).
+
 MCP servers connect automatically via HTTP. No Node.js, no local setup, no API keys required.
 
 ---
