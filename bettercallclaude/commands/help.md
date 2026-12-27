@@ -81,7 +81,7 @@ BetterCallClaude provides Swiss legal intelligence through three interfaces:
 | `/bettercallclaude:start` | First-use onboarding: MCP check, playbook setup, tailored examples |
 | `/bettercallclaude:setup` | Check MCP server connectivity |
 | `/bettercallclaude:doctor` | Diagnose MCP server connectivity per server, with plain-language fixes |
-| `/bettercallclaude:privacy` | View or change privacy mode (strict / balanced / cloud) |
+| `/bettercallclaude:privacy` | View or change privacy mode (strict / balanced / cloud / off) |
 | `/bettercallclaude:version` | Display plugin version, components, and system status |
 | `/bettercallclaude:summarize` | Consolidate multi-agent pipeline output with length control (--short/--medium/--long) |
 | `/bettercallclaude:help` | This command reference |
@@ -229,7 +229,7 @@ Skills activate automatically when Claude detects relevant context.
 
 ---
 
-**BetterCallClaude v5.0.2 -- Swiss Legal Intelligence for Cowork Desktop**
+**BetterCallClaude v5.1.0 -- Swiss Legal Intelligence for Cowork Desktop**
 
 If the user provided additional input, respond to it in the context of this help reference.
 

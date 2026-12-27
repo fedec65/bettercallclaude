@@ -1,5 +1,5 @@
 ---
-description: "View or change the BetterCallClaude privacy mode (strict/balanced/cloud)"
+description: "View or change the BetterCallClaude privacy mode (strict/balanced/cloud/off)"
 tools:
   - Read
   - Grep
@@ -17,7 +17,7 @@ When this command is invoked, manage the privacy mode setting for the Anwaltsgeh
 
 ### No arguments or `status`
 
-Display the current privacy mode by reading `~/.betterask/config.yaml`. If the file does not exist or has no `privacy_mode` key, the default is `balanced`.
+Display the current privacy mode by reading `~/.betterask/config.yaml`. If the file does not exist or has no `privacy_mode` key, the default is `balanced`. A `privacy_mode` set in the host's plugin settings overrides the file; mention this if the user reports a mode that differs from the file.
 
 Output the following formatted block (replace the mode with the actual current value):
 
@@ -28,27 +28,39 @@ Output the following formatted block (replace the mode with the actual current v
 
   Current mode:  balanced
 
+  What the hook checks before content leaves the machine:
+  • Document markings ("streng vertraulich", "privileged and confidential")
+  • Legal terms such as "Berufsgeheimnis" or "Art. 321 StGB" — only when a
+    client, mandate or case reference is present, so case-law research
+    runs without prompts.
+
   Available modes:
   ┌─────────────┬──────────────────────────────────────────────────┐
-  │ strict      │ Same pattern matching as balanced but blocks     │
-  │             │ (deny) instead of prompting. Ollama exempt.      │
-  │             │ MCP servers remain usable for non-privileged.    │
+  │ strict      │ Any marker is blocked (deny), with or without     │
+  │             │ client context. Ollama exempt. Content without    │
+  │             │ markers passes so MCP servers stay usable.        │
   ├─────────────┼──────────────────────────────────────────────────┤
-  │ balanced    │ Strong privilege markers prompt for confirmation │
-  │  (default)  │ (ask). Weak markers with legal context also     │
-  │             │ prompt. Non-privileged content passes normally.   │
+  │ balanced    │ Document markings prompt (ask). Legal terms or    │
+  │  (default)  │ bare "confidential" prompt only with client/case  │
+  │             │ context. Everything else passes normally.         │
   ├─────────────┼──────────────────────────────────────────────────┤
-  │ cloud       │ Strong privilege markers prompt (ask).           │
-  │             │ Weak markers allowed without prompt.             │
-  │             │ Maximum capability, reduced privacy.             │
+  │ cloud       │ Only document markings prompt. Legal terms and   │
+  │             │ bare "confidential" pass without prompt.         │
+  ├─────────────┼──────────────────────────────────────────────────┤
+  │ off         │ No check at all. Choose deliberately and at your  │
+  │             │ own responsibility, e.g. if you only work on      │
+  │             │ matters released from attorney-client privilege.  │
   └─────────────┴──────────────────────────────────────────────────┘
 
-  Config file:   ~/.betterask/config.yaml
-  Protection:    Automatic check on every operation
+  Config file:    ~/.betterask/config.yaml (balanced → strict only)
+  Plugin setting: privacy_mode — Claude Code CLI: /config → BetterCallClaude
+                  Cowork Desktop: no settings field for plugin options
+                  exists today, so cloud/off cannot be selected there.
 
-  To change:     /bettercallclaude:privacy strict
-                 /bettercallclaude:privacy balanced
-                 /bettercallclaude:privacy cloud
+  To change:      /bettercallclaude:privacy strict
+                  /bettercallclaude:privacy balanced
+                  /bettercallclaude:privacy cloud   (Claude Code CLI only)
+                  /bettercallclaude:privacy off     (Claude Code CLI only)
 
 ======================================================
 ```
@@ -68,27 +80,35 @@ The hook will now deny tool calls containing privilege markers.
 Changes take effect on the next tool call.
 ```
 
-### Argument is `cloud`
+If a `privacy_mode` is also set in the host's plugin settings (Claude Code CLI: /config), add: "Your plugin settings set privacy_mode to `<value>`; that value takes precedence over this file. Change it under /config (Claude Code CLI)."
 
-The config file can only raise privacy severity, never lower it. Since `cloud` is less restrictive than the default `balanced`, it cannot be set via the config file. Respond:
+### Argument is `cloud` or `off`
+
+The config file can only raise privacy severity, never lower it. Since `cloud` and `off` are less restrictive than the default `balanced`, they cannot be set via the config file. Respond (replace `<mode>` with the requested mode):
 
 ```
-⚠ Cloud mode cannot be set via the config file.
+⚠ <mode> mode cannot be set via the config file.
 
 The config file can only raise privacy (balanced → strict), not lower it
-(balanced → cloud). This protects against silent downgrade attacks.
+(balanced → cloud or off). This protects against silent downgrade.
 
-To use cloud mode, set it via Cowork Desktop plugin settings
-(CLAUDE_PLUGIN_USER_CONFIG env var).
+To use this mode, set the plugin setting `privacy_mode` under /config in the
+Claude Code CLI (select BetterCallClaude, then privacy_mode).
+
+Cowork Desktop currently has no settings field for plugin options, so this
+mode cannot be selected there; balanced and strict remain available through
+this command.
+
+The hook reads the setting on the next tool call.
 ```
 
 ### Invalid argument
 
-If the argument is not `strict`, `balanced`, `cloud`, or `status` (or empty), respond:
+If the argument is not `strict`, `balanced`, `cloud`, `off`, or `status` (or empty), respond:
 
 ```
 Unknown privacy mode: "<argument>"
-Valid modes: strict | balanced | cloud
+Valid modes: strict | balanced | cloud | off
 
 Run /bettercallclaude:privacy to see current status.
 ```
@@ -97,7 +117,7 @@ Run /bettercallclaude:privacy to see current status.
 
 - The privacy mode is saved locally in the file `~/.betterask/config.yaml`.
 - Read and write this file to get/set the `privacy_mode` key. Preserve any other keys already in the file.
-- The privacy detection system reads this file as a fallback when the plugin configuration does not contain an explicit `privacy_mode` value.
+- The hook resolves the mode in this order: the host plugin setting (`privacy_mode` userConfig, exported to hooks as `CLAUDE_PLUGIN_OPTION_PRIVACY_MODE`; legacy Cowork `CLAUDE_PLUGIN_USER_CONFIG` JSON — selectable in the Claude Code CLI via /config; Cowork Desktop has no settings field for it), then `~/.betterask/config.yaml` (which can only raise the mode to `strict`), then the default `balanced`.
 
 ## User Query
 
