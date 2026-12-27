@@ -148,6 +148,36 @@ t('two topic terms without a client marker still pass (research query)', () => {
   assert.strictEqual(classify('Recherche: Art. 13 BGFA und Berufsgeheimnis', ''), null);
 });
 
+t('the word "client" inside a privilege phrase is not itself a client reference', () => {
+  assert.strictEqual(classify('attorney-client privilege', ''), null);
+  assert.strictEqual(classify('attorney client privilege', ''), null);
+  assert.strictEqual(classify('solicitor client privilege', ''), null);
+  const r = classify('attorney client privilege of the client Meier', '');
+  assert.strictEqual(r.category, 'attorney-client-privilege-en+context');
+  assert.strictEqual(r.strength, 'topic');
+});
+
+t('generic procedural words are not client context for topic terms', () => {
+  assert.strictEqual(classify('secret professionnel procès pénal', ''), null);
+  assert.strictEqual(classify('Berufsgeheimnis im Prozess', ''), null);
+  const r = classify('secret professionnel procès pénal, dossier 2024/123', '');
+  assert.strictEqual(r.category, 'secret-professionnel-fr+context');
+  assert.strictEqual(r.strength, 'topic');
+});
+
+t('mandate labels (Mandat, mandato) are client context for topic terms', () => {
+  const de = classify('Berufsgeheimnis, Mandat Meier', '');
+  assert.strictEqual(de.category, 'berufsgeheimnis+context');
+  const it = classify('segreto professionale, mandato Rossi', '');
+  assert.strictEqual(it.category, 'segreto-professionale-it+context');
+});
+
+t('weak markers keep the broader heuristic (procedural word still counts)', () => {
+  const r = classify('Notiz: vertraulich, Prozess', '/tmp/x.md');
+  assert.strictEqual(r.category, 'vertraulich-bare+context');
+  assert.strictEqual(r.strength, 'weak');
+});
+
 // -------------------------------------------------------------------------
 // classify() — weak patterns
 // -------------------------------------------------------------------------

@@ -334,15 +334,27 @@ const DISCRIMINATOR_PATH = new RegExp(
   'i'
 );
 
-// Legal-context content markers (client/case references, process terms).
-// "client" must not be hyphen-compounded ("attorney-client privilege" is a
-// topic term, not a reference to a client).
+// Legal-context content markers (client/case references, process terms) for
+// bare confidentiality markings.
 const DISCRIMINATOR_CONTENT = new RegExp(
   '\\b(' +
   'mandant(in|en)?|mandataire|mandante|mandatario' +
-  '|klient(in|en)?|cliente|(?<![-\\w])client' +
+  '|klient(in|en)?|cliente|client' +
   '|dossier|aktenzeichen|case\\s+number|numero\\s+di\\s+pratica|référence' +
   '|prozess|procès|procedura|procedimento' +
+  ')\\b',
+  'i'
+);
+
+// Client, mandate or case references required before a legal TOPIC term
+// prompts. Generic procedural words (Prozess, procès, références) are not
+// enough: a search such as "secret professionnel procès pénal" names the law,
+// not a client.
+const TOPIC_DISCRIMINATOR_CONTENT = new RegExp(
+  '\\b(' +
+  'mandant(in|en)?|mandataire|mandante|mandatario|mandat(e|s)?|mandato' +
+  '|klient(in|en)?|cliente|client' +
+  '|dossier|aktenzeichen|case\\s+number|numero\\s+di\\s+pratica' +
   ')\\b',
   'i'
 );
@@ -358,7 +370,11 @@ function classify(content, pathHint, anyMarker) {
     if (p.rx.test(content)) return { category: p.cat, strength: 'strong' };
   }
   for (const p of TOPIC_PATTERNS) {
-    if (p.rx.test(content) && (anyMarker || hasDiscriminator(content, pathHint))) {
+    if (!p.rx.test(content)) continue;
+    // The topic term itself must not supply the client context (e.g. the
+    // word "client" inside "attorney-client privilege").
+    const rest = content.replace(new RegExp(p.rx.source, p.rx.flags + 'g'), ' ');
+    if (anyMarker || hasTopicContext(rest, pathHint)) {
       return { category: anyMarker ? p.cat : p.cat + '+context', strength: 'topic' };
     }
   }
@@ -427,6 +443,12 @@ function hasDiscriminator(content, pathHint) {
   return weakHits >= 2;
 }
 
+/** Client, mandate or case reference (or privileged path) for a topic term. */
+function hasTopicContext(content, pathHint) {
+  if (pathHint && DISCRIMINATOR_PATH.test(pathHint)) return true;
+  return TOPIC_DISCRIMINATOR_CONTENT.test(content);
+}
+
 // ---------------------------------------------------------------------------
 // Module export for tests; run as script when invoked directly.
 // ---------------------------------------------------------------------------
@@ -440,10 +462,13 @@ module.exports = {
   extractPathHint,
   extractBashFilePaths,
   hasDiscriminator,
+  hasTopicContext,
   STRONG_PATTERNS,
   TOPIC_PATTERNS,
   WEAK_PATTERNS,
   DISCRIMINATOR_PATH,
+  DISCRIMINATOR_CONTENT,
+  TOPIC_DISCRIMINATOR_CONTENT,
   MODE_SEVERITY,
   DEFAULT_MODE,
 };

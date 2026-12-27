@@ -17,16 +17,16 @@ When this command is invoked, manage the privacy mode setting for the Anwaltsgeh
 
 ### No arguments or `status`
 
-Display the current privacy mode by reading `~/.betterask/config.yaml`. If the file does not exist or has no `privacy_mode` key, the default is `balanced`. A `privacy_mode` set in the host's plugin settings overrides the file; mention this if the user reports a mode that differs from the file.
+Resolve the effective mode the same way the hook does. First the host plugin setting: the host replaces `${user_config.privacy_mode}` with the configured option. If that placeholder shows one of `balanced` / `strict` / `cloud` / `off`, it is the active mode and it overrides the config file. If the placeholder appears literally, no host value is available (Cowork Desktop today); then read `~/.betterask/config.yaml`. If the file does not exist or has no `privacy_mode` key, the default is `balanced`.
 
-Output the following formatted block (replace the mode with the actual current value):
+Output the following formatted block (replace the mode and its source with the resolved values):
 
 ```
 ======================================================
   BetterCallClaude — Privacy Mode
 ======================================================
 
-  Current mode:  balanced
+  Current mode:  balanced   (source: plugin setting | config file | default)
 
   What the hook checks before content leaves the machine:
   • Document markings ("streng vertraulich", "privileged and confidential")
@@ -80,7 +80,7 @@ The hook will now deny tool calls containing privilege markers.
 Changes take effect on the next tool call.
 ```
 
-If a `privacy_mode` is also set in the host's plugin settings (Claude Code CLI: /config), add: "Your plugin settings set privacy_mode to `<value>`; that value takes precedence over this file. Change it under /config (Claude Code CLI)."
+If `${user_config.privacy_mode}` resolved to a host value other than the requested mode, the file write does not change the active mode. Do not confirm an effective change; say instead: "Saved privacy_mode `<x>` to ~/.betterask/config.yaml, but the plugin setting `<host value>` is active and takes precedence. Change it under /config (Claude Code CLI)."
 
 ### Argument is `cloud` or `off`
 
