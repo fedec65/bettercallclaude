@@ -188,6 +188,7 @@ This ensures that privileged content is never accidentally written to files, com
 
 - **Regex-based**: Concatenated keywords (e.g. `segretoprofessionale`), accent variations (e.g. `segrèto`), and base64-encoded content bypass detection. The hook targets accidental leakage, not adversarial evasion.
 - **Bash file paths**: The hook checks file path names against directory discriminators but does not read file contents. A file in a non-privileged directory containing privileged content will not be flagged.
+- **Doctrine phrase followed by a complement**: "secret du mandat de Meier" (a client) and "secret du mandat de l'avocat" (a role) have the same shape. In balanced mode the hook keeps such a phrase as a mandate reference and prompts for the latter too — it errs on the side of asking; confirm and continue.
 - **Config file downgrade protection**: The `~/.betterask/config.yaml` file can only raise the privacy mode (e.g. balanced → strict), never lower it (e.g. balanced → cloud or off). The host plugin setting (`privacy_mode` userConfig, exported to hooks as `CLAUDE_PLUGIN_OPTION_PRIVACY_MODE`) and the legacy `CLAUDE_PLUGIN_USER_CONFIG` env var are trusted and can set any mode, including off.
 
 ## Cowork Fallback (Skill-Level Privacy Check)
