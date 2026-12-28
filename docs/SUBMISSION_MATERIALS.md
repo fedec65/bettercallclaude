@@ -63,7 +63,7 @@ Connected to real Swiss legal databases — not static datasets. Servers query e
 
 ### 4. Professional Ethics Built-In
 
-Attorney-client privilege (Anwaltsgeheimnis) protection is enforced automatically via a PreToolUse hook. The hook detects privileged content patterns in DE/FR/IT before any external tool call proceeds, prompting user confirmation. Three privacy modes: strict, balanced, cloud.
+Attorney-client privilege (Anwaltsgeheimnis) protection is enforced automatically via a PreToolUse hook. The hook scans DE/FR/IT/EN tool inputs before any external call: document markings always prompt for confirmation, while legal terms such as Berufsgeheimnis or Art. 321 StGB prompt only when a client or case reference is present, so case-law research is not interrupted. Four privacy modes: strict, balanced, cloud, off.
 
 ### 5. Adversarial Analysis Methodology
 

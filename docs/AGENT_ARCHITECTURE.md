@@ -1,6 +1,6 @@
 # BetterCallClaude Agent Architecture
 
-> **Version**: v5.0.2
+> **Version**: v5.1.0
 > **Status**: Current architecture
 > **Last Updated**: 2026-12-10
 

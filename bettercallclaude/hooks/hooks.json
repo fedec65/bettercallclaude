@@ -1,5 +1,5 @@
 {
-  "description": "Anwaltsgeheimnis (attorney-client privilege) detection for Swiss law practice. Scans Write/Edit/MultiEdit/Bash/WebFetch and all MCP tool inputs (mcp__.*) before content leaves the machine. Strong patterns are blocked (deny); weak patterns prompt for confirmation (ask). Respects privacy_mode from userConfig (strict/balanced/cloud).",
+  "description": "Anwaltsgeheimnis (attorney-client privilege) detection for Swiss law practice. Scans Write/Edit/MultiEdit/Bash/WebFetch and all MCP tool inputs (mcp__.*) before content leaves the machine. Document markings (e.g. 'streng vertraulich') prompt for confirmation (ask); legal doctrine terms and statutory references (e.g. 'Berufsgeheimnis', 'Art. 321 StGB') prompt only when a client or case reference is present, so case-law research runs without prompts. Respects privacy_mode from userConfig (strict/balanced/cloud/off; default balanced).",
   "hooks": {
     "PreToolUse": [
       {

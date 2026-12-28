@@ -8,19 +8,28 @@
  * MCP tool.
  *
  * Strategy:
- *   - Strong patterns (attorney-specific terms, legal article references)
- *     return "ask" — the user is prompted and can choose to proceed.
+ *   - Strong patterns (document markings such as "streng vertraulich" or
+ *     "privileged and confidential") return "ask" — the user is prompted and
+ *     can choose to proceed.
+ *   - Topic patterns (legal doctrine terms and statutory references such as
+ *     "Berufsgeheimnis" or "Art. 321 StGB") name what the law is about, not
+ *     what a client disclosed. They return "ask" only when a client or case
+ *     discriminator is present, so case-law research runs without prompts.
  *   - Weak patterns (bare "confidential", "vertraulich", "confidentiel",
  *     "riservato") return "ask" when a discriminator is present (legal-context
  *     file path or another privilege marker), so routine document footers
  *     do not flood the user with permission prompts.
  *
- * Privacy modes (read from CLAUDE_PLUGIN_USER_CONFIG or default "balanced"):
- *   - strict:   Same pattern matching as balanced but deny instead of ask.
- *              Content without privilege markers passes through so MCP servers
+ * Privacy modes (plugin userConfig `privacy_mode`, exposed to hooks as
+ * CLAUDE_PLUGIN_OPTION_PRIVACY_MODE; legacy CLAUDE_PLUGIN_USER_CONFIG JSON;
+ * ~/.betterask/config.yaml; default "balanced"):
+ *   - strict:   Any marker (strong, topic or weak) returns "deny" regardless of
+ *              context. Content without markers passes through so MCP servers
  *              remain usable. Ollama (local) is always exempt.
- *   - balanced:  Strong → ask, weak+context → ask. Default.
- *   - cloud:     Strong → ask, weak → allow (no prompt).
+ *   - balanced: Strong → ask; topic or weak with client/case context → ask. Default.
+ *   - cloud:     Strong → ask; topic and weak → allow (no prompt).
+ *   - off:       No check at all. Only honoured from the host plugin settings,
+ *              never from ~/.betterask/config.yaml.
  *
  * Per Anthropic hooks spec, stdin is:
  *   {
@@ -61,6 +70,9 @@ function main() {
     const content = extractTextFromInput(toolName, toolInput);
     const pathHint = extractPathHint(toolInput);
     const mode = resolvePrivacyMode();
+
+    // "off" is a deliberate choice made in the host plugin settings: no check at all.
+    if (mode === 'off') process.exit(0);
 
     // Bash file path scanning: check if referenced files live in privileged dirs.
     let bashPathResult = null;
@@ -207,25 +219,29 @@ function walkStrings(node, emit, depth) {
 const fs = require('node:fs');
 const path = require('node:path');
 
-const VALID_MODES = ['strict', 'balanced', 'cloud'];
-const MODE_SEVERITY = { cloud: 0, balanced: 1, strict: 2 };
+const VALID_MODES = ['off', 'cloud', 'balanced', 'strict'];
+const MODE_SEVERITY = { off: -1, cloud: 0, balanced: 1, strict: 2 };
 const DEFAULT_MODE = 'balanced';
 
 /**
  * Read privacy_mode with the following precedence:
- *   1. CLAUDE_PLUGIN_USER_CONFIG env var (JSON, set by Cowork Desktop)
- *   2. ~/.betterask/config.yaml file (set by /bettercallclaude:privacy command)
+ *   1. CLAUDE_PLUGIN_OPTION_PRIVACY_MODE env var — exported by the host from the
+ *      plugin's `privacy_mode` userConfig. Trusted source: any mode, incl. off.
+ *   2. CLAUDE_PLUGIN_USER_CONFIG env var (JSON, legacy Cowork Desktop shape).
+ *      Trusted source, same acceptance.
+ *   3. ~/.betterask/config.yaml file (set by /bettercallclaude:privacy command)
  *      — the file can only RAISE severity above the default (balanced).
- *        A file requesting 'cloud' (less restrictive) is ignored.
- *   3. Default: 'balanced'
+ *      A file requesting 'cloud' or 'off' (less restrictive) is ignored.
+ *   4. Default: 'balanced'
  */
 function resolvePrivacyMode() {
-  // 1. Try env var (Cowork Desktop userConfig) — trusted source, no restriction.
+  const option = (process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE || '').toLowerCase().trim();
+  if (VALID_MODES.includes(option)) return option;
+
   const raw = process.env.CLAUDE_PLUGIN_USER_CONFIG;
   if (raw) {
     try {
-      const cfg = JSON.parse(raw);
-      const m = (cfg.privacy_mode || '').toLowerCase().trim();
+      const m = ((JSON.parse(raw) || {}).privacy_mode || '').toLowerCase().trim();
       if (VALID_MODES.includes(m)) return m;
     } catch { /* ignore malformed config */ }
   }
@@ -251,15 +267,23 @@ function resolvePrivacyMode() {
 // Pattern classification
 // ---------------------------------------------------------------------------
 
-// Strong: high-precision privilege markers. Word-boundary-anchored.
-// In balanced/cloud modes these return "ask" (user prompted).
+// Strong: document markings. Word-boundary-anchored. In balanced/cloud modes
+// these return "ask" (user prompted).
 const STRONG_PATTERNS = [
+  { rx: /\bstreng(\s+|-)?vertraulich\b/i,                 cat: 'streng-vertraulich' },
+  { rx: /\bstrictement\s+confidentiel(le)?\b/i,           cat: 'strictement-confidentiel-fr' },
+  { rx: /\bstrettamente\s+riservato\b/i,                  cat: 'strettamente-riservato-it' },
+  { rx: /\bprivileged\s+(and\s+)?confidential\b/i,         cat: 'privileged-confidential-en' },
+];
+
+// Topic: legal doctrine terms and statutory references. They name what the law
+// is about, so alone they pass; with a client/case discriminator they return "ask".
+const TOPIC_PATTERNS = [
   // German — attorney-specific
   { rx: /\banwalts?\s*geheimnis(s?e)?\b/i,                cat: 'anwaltsgeheimnis' },
   { rx: /\bmandats\s*geheimnis(s?e)?\b/i,                 cat: 'mandatsgeheimnis' },
   { rx: /\bberufs\s*geheimnis(s?e)?\b/i,                  cat: 'berufsgeheimnis' },
   { rx: /\bgesch(ä|ae)fts\s*geheimnis(s?e)?\b/i,          cat: 'geschaeftsgeheimnis' },
-  { rx: /\bstreng(\s+|-)?vertraulich\b/i,                 cat: 'streng-vertraulich' },
   { rx: /\bverschwiegenheitspflicht\b/i,                   cat: 'verschwiegenheitspflicht' },
   { rx: /\bgeheimhaltungspflicht\b/i,                      cat: 'geheimhaltungspflicht' },
   { rx: /\banwaltliche(r|s|n)?\s+verschwiegenheit\b/i,     cat: 'anwaltliche-verschwiegenheit' },
@@ -267,7 +291,6 @@ const STRONG_PATTERNS = [
   // French
   { rx: /\bsecret\s+professionnel\b/i,                    cat: 'secret-professionnel-fr' },
   { rx: /\bsecret\s+d[' ]affaires?\b/i,                   cat: 'secret-d-affaires-fr' },
-  { rx: /\bstrictement\s+confidentiel(le)?\b/i,           cat: 'strictement-confidentiel-fr' },
   { rx: /\bobligation\s+de\s+discr(é|e)tion\b/i,          cat: 'obligation-discretion-fr' },
   { rx: /\bsecret\s+du\s+mandat\b/i,                      cat: 'secret-du-mandat-fr' },
   { rx: /\bconfidentialit(é|e)\s+du\s+mandat\b/i,         cat: 'confidentialite-du-mandat-fr' },
@@ -276,7 +299,6 @@ const STRONG_PATTERNS = [
   { rx: /\bsegreto\s+professionale\b/i,                   cat: 'segreto-professionale-it' },
   { rx: /\bsegreto\s+commerciale\b/i,                     cat: 'segreto-commerciale-it' },
   { rx: /\bsegreto\s+del\s+mandato\b/i,                   cat: 'segreto-del-mandato-it' },
-  { rx: /\bstrettamente\s+riservato\b/i,                  cat: 'strettamente-riservato-it' },
   { rx: /\bvincolo\s+professionale\b/i,                   cat: 'vincolo-professionale-it' },
   { rx: /\bobbligo\s+di\s+riservatezza\b/i,               cat: 'obbligo-riservatezza-it' },
   { rx: /\bsegreto\s+d[' ]ufficio\b/i,                    cat: 'segreto-d-ufficio-it' },
@@ -285,7 +307,6 @@ const STRONG_PATTERNS = [
   { rx: /\battorney[- ]client\s+privilege\b/i,             cat: 'attorney-client-privilege-en' },
   { rx: /\blegal\s+professional\s+privilege\b/i,           cat: 'legal-professional-privilege-en' },
   { rx: /\bsolicitor[- ]client\s+privilege\b/i,            cat: 'solicitor-client-privilege-en' },
-  { rx: /\bprivileged\s+(and\s+)?confidential\b/i,         cat: 'privileged-confidential-en' },
 
   // Legal article references — language-agnostic
   { rx: /\bArt\.?\s*321\s*(StGB|CP|CPS)\b/i,              cat: 'art-321-stgb' },
@@ -313,7 +334,8 @@ const DISCRIMINATOR_PATH = new RegExp(
   'i'
 );
 
-// Legal-context content markers (client/case references, process terms).
+// Legal-context content markers (client/case references, process terms) for
+// bare confidentiality markings.
 const DISCRIMINATOR_CONTENT = new RegExp(
   '\\b(' +
   'mandant(in|en)?|mandataire|mandante|mandatario' +
@@ -324,17 +346,45 @@ const DISCRIMINATOR_CONTENT = new RegExp(
   'i'
 );
 
+// Client, mandate or case references required before a legal TOPIC term
+// prompts. Generic procedural words (Prozess, procès, références) are not
+// enough: a search such as "secret professionnel procès pénal" names the law,
+// not a client. Unambiguous French court warrants (mandat d'arrêt, d'amener,
+// de perquisition) are "mandats" issued by a court, not a client engagement;
+// "mandat de dépôt" is kept as context because it is also a filing engagement.
+const TOPIC_DISCRIMINATOR_CONTENT = new RegExp(
+  '\\b(' +
+  'mandant(in|en)?|mandataire|mandante|mandatario' +
+  '|mandat(e|s)?(?!\\s+(?:d[\'’](?:arr[eê]t|amener)|de\\s+perquisition))' +
+  '|mandato' +
+  '|klient(in|en)?|cliente|client' +
+  '|dossier|aktenzeichen|case\\s+number|numero\\s+di\\s+pratica' +
+  ')\\b',
+  'i'
+);
+
 /**
  * Classify content and return {category, strength} or null.
- * strength: 'strong' or 'weak' — used by callers to pick deny vs ask.
+ * strength: 'strong', 'topic' or 'weak' — used by callers to pick deny vs ask.
+ * anyMarker: when true (strict mode), topic and weak patterns match without a
+ * discriminator and keep their bare category.
  */
-function classify(content, pathHint) {
+function classify(content, pathHint, anyMarker) {
   for (const p of STRONG_PATTERNS) {
     if (p.rx.test(content)) return { category: p.cat, strength: 'strong' };
   }
+  for (const p of TOPIC_PATTERNS) {
+    if (!p.rx.test(content)) continue;
+    // The topic term itself must not supply the client context (e.g. the
+    // word "client" inside "attorney-client privilege").
+    const rest = content.replace(new RegExp(p.rx.source, p.rx.flags + 'g'), ' ');
+    if (anyMarker || hasTopicContext(rest, pathHint)) {
+      return { category: anyMarker ? p.cat : p.cat + '+context', strength: 'topic' };
+    }
+  }
   for (const p of WEAK_PATTERNS) {
-    if (p.rx.test(content) && hasDiscriminator(content, pathHint)) {
-      return { category: p.cat + '+context', strength: 'weak' };
+    if (p.rx.test(content) && (anyMarker || hasDiscriminator(content, pathHint))) {
+      return { category: anyMarker ? p.cat : p.cat + '+context', strength: 'weak' };
     }
   }
   return null;
@@ -358,12 +408,14 @@ function isOllamaTool(toolName) {
  * @param {string} toolName — tool being invoked (used for Ollama exemption)
  */
 function classifyWithMode(content, pathHint, mode, toolName) {
+  if (mode === 'off') return null;
+
   if (mode === 'strict') {
     // Ollama is local — always exempt from strict blocking.
     if (isOllamaTool(toolName)) return null;
-    // Strict applies balanced-like pattern matching but with deny instead of ask.
-    // Content without privilege markers is allowed through so MCP servers remain usable.
-    const result = classify(content, pathHint);
+    // Strict denies on any marker, with or without a discriminator.
+    // Content without markers is allowed through so MCP servers remain usable.
+    const result = classify(content, pathHint, true);
     if (result) return { category: result.category, decision: 'deny' };
     return null;
   }
@@ -376,13 +428,13 @@ function classifyWithMode(content, pathHint, mode, toolName) {
     return { category: result.category, decision: 'ask' };
   }
 
-  // Weak patterns:
+  // Topic and weak patterns that survived the discriminator check:
   if (mode === 'cloud') {
-    // In cloud mode, weak patterns are allowed without prompt.
+    // In cloud mode they are allowed without prompt.
     return null;
   }
 
-  // balanced (default): weak patterns prompt for confirmation.
+  // balanced (default): they prompt for confirmation.
   return { category: result.category, decision: 'ask' };
 }
 
@@ -393,6 +445,12 @@ function hasDiscriminator(content, pathHint) {
   let weakHits = 0;
   for (const p of WEAK_PATTERNS) if (p.rx.test(content)) weakHits++;
   return weakHits >= 2;
+}
+
+/** Client, mandate or case reference (or privileged path) for a topic term. */
+function hasTopicContext(content, pathHint) {
+  if (pathHint && DISCRIMINATOR_PATH.test(pathHint)) return true;
+  return TOPIC_DISCRIMINATOR_CONTENT.test(content);
 }
 
 // ---------------------------------------------------------------------------
@@ -408,9 +466,13 @@ module.exports = {
   extractPathHint,
   extractBashFilePaths,
   hasDiscriminator,
+  hasTopicContext,
   STRONG_PATTERNS,
+  TOPIC_PATTERNS,
   WEAK_PATTERNS,
   DISCRIMINATOR_PATH,
+  DISCRIMINATOR_CONTENT,
+  TOPIC_DISCRIMINATOR_CONTENT,
   MODE_SEVERITY,
   DEFAULT_MODE,
 };

@@ -1,4 +1,4 @@
-[![Version](https://img.shields.io/badge/version-5.0.2-blue)](https://github.com/fedec65/bettercallclaude/releases)
+[![Version](https://img.shields.io/badge/version-5.1.0-blue)](https://github.com/fedec65/bettercallclaude/releases)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Cowork%20Desktop-orange)](https://claude.ai)
 [![Website](https://img.shields.io/badge/web-bettercallclaude.ch-brightgreen)](https://bettercallclaude.ch)
@@ -24,6 +24,10 @@ BetterCallClaude provides a structured methodology for handling legal work with 
 ![BetterCallClaude Framework](docs/images/bettercallclaude_framework.png)
 
 ---
+
+## What's New in v5.1.0
+
+**v5.1.0 — Privacy hook stops interrupting case-law research; new `off` mode and a real mode setting.** Legal doctrine terms and statutory references such as `Berufsgeheimnis`, `Anwaltsgeheimnis`, `Art. 321 StGB` or `Art. 13 BGFA` now prompt only when a client, mandate or case reference is present; document markings (`streng vertraulich`, `privileged and confidential`) still always prompt, and `strict` still blocks any marker. The privacy mode is selectable in the Claude Code CLI plugin settings (`privacy_mode`: balanced / strict / cloud / off). `off` disables the check entirely for practitioners who only work on matters released from attorney-client privilege; it is honoured from the plugin setting only, never from `~/.betterask/config.yaml`. Cowork Desktop currently has no settings field for plugin options, so there `balanced` and `strict` are the available modes.
 
 ## What's New in v5.0.2
 
@@ -125,7 +129,7 @@ MCP servers connect automatically via HTTP. No Node.js, no local setup, no API k
 | `/bettercallclaude:start` | First-use onboarding -- checks MCP connectivity, guides playbook creation, shows tailored usage examples. |
 | `/bettercallclaude:setup` | Check MCP server connectivity and display status for all 9 remote servers. |
 | `/bettercallclaude:doctor` | Diagnose MCP server connectivity per server, with plain-language status, impact, and suggested fixes. |
-| `/bettercallclaude:privacy` | View or change the privacy mode (strict / balanced / cloud) for Anwaltsgeheimnis handling. |
+| `/bettercallclaude:privacy` | View or change the privacy mode (strict / balanced / cloud / off) for Anwaltsgeheimnis handling. |
 | `/bettercallclaude:version` | Display plugin version, installed components, and system status. |
 | `/bettercallclaude:help` | Show complete command reference, available agents, skills, and usage examples. |
 
@@ -286,9 +290,12 @@ BetterCallClaude includes built-in Anwaltsgeheimnis (attorney-client privilege, 
 
 | Mode | Behavior |
 |------|----------|
-| `strict` | Privileged or indeterminate content is denied before remote use; public operations may continue. Optional local Ollama processing preferred if built and registered manually. |
-| `balanced` | Privileged content triggers confirmation. Non-privileged content processed normally. |
-| `cloud` | Standard cloud processing with privacy hook active for explicit privilege markers only. |
+| `strict` | Any privilege marker (document marking, legal term or bare "confidential") is denied before remote use, with or without a client reference. Optional local Ollama processing preferred if built and registered manually. |
+| `balanced` | Document markings ("streng vertraulich", "privileged and confidential") trigger confirmation. Legal terms such as "Berufsgeheimnis" or "Art. 321 StGB" and bare "confidential" trigger confirmation only when a client, mandate or case reference is present. Case-law research runs without prompts. |
+| `cloud` | Only document markings trigger confirmation. Legal terms and bare "confidential" pass without prompt. |
+| `off` | No check at all. A deliberate choice made in the plugin settings (`privacy_mode`), at the user's own responsibility. |
+
+Set the mode with `/bettercallclaude:privacy` or in the plugin settings (`privacy_mode`, Claude Code CLI: `/config`). The local config file can only raise the mode to `strict`; `cloud` and `off` are set in the plugin settings. Cowork Desktop currently has no settings field for plugin options, so there `balanced` (default) and `strict` are the available modes.
 
 ---
 
