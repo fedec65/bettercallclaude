@@ -380,14 +380,17 @@ function classify(content, pathHint, anyMarker) {
   if (TOPIC_PATTERNS.some((p) => p.rx.test(content))) {
     // No topic term may supply the client context — neither the matched one
     // ("client" inside "attorney-client privilege") nor another one in the
-    // same query ("attorney-client privilege under Art. 321 StGB"). A phrase
-    // directly followed by a named complement ("secret du mandat de Meier")
-    // is kept: that is a real mandate reference.
+    // same query ("attorney-client privilege under Art. 321 StGB"). The three
+    // doctrine phrases that contain a mandate word are kept when a name
+    // follows ("secret du mandat de Meier", "segreto del mandato di Rossi"):
+    // that is a real mandate reference, unlike "de l'avocat" or "de droit".
     const rest = TOPIC_PATTERNS.reduce(
-      (text, p) => text.replace(
-        new RegExp(p.rx.source + '(?!\\s+(?:de|du|des|d[\'’])\\s+\\S)', p.rx.flags + 'g'),
-        ' '
-      ),
+      (text, p) => text.replace(new RegExp(p.rx.source, p.rx.flags + 'g'), (...args) => {
+        // replace passes (match, ...groups, offset, string); patterns capture.
+        const offset = args[args.length - 2];
+        const full = args[args.length - 1];
+        return NAMED_MANDATE_PHRASES.has(p.cat) && NAMED_COMPLEMENT.test(full.slice(offset + args[0].length)) ? args[0] : ' ';
+      }),
       content
     );
     if (anyMarker || hasTopicContext(rest, pathHint)) {
@@ -466,6 +469,11 @@ function hasTopicContext(content, pathHint) {
   if (pathHint && DISCRIMINATOR_PATH.test(pathHint)) return true;
   return TOPIC_DISCRIMINATOR_CONTENT.test(content);
 }
+
+// Doctrine phrases that contain a mandate word, followed by a name
+// ("de Meier", "di Rossi", "d'Acme"): kept as client context when stripping.
+const NAMED_MANDATE_PHRASES = new Set(['secret-du-mandat-fr', 'confidentialite-du-mandat-fr', 'segreto-del-mandato-it']);
+const NAMED_COMPLEMENT = /^\s+(?:de|du|des|di|d['’])\s*(?:(?:la|le|les|l['’])\s*)?\p{Lu}/u;
 
 // ---------------------------------------------------------------------------
 // Module export for tests; run as script when invoked directly.
