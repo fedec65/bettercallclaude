@@ -473,7 +473,7 @@ function hasTopicContext(content, pathHint) {
 // Doctrine phrases that contain a mandate word, followed by a name
 // ("de Meier", "di Rossi", "d'Acme"): kept as client context when stripping.
 const NAMED_MANDATE_PHRASES = new Set(['secret-du-mandat-fr', 'confidentialite-du-mandat-fr', 'segreto-del-mandato-it']);
-const NAMED_COMPLEMENT = /^\s+(?:de|du|des|di|d['’])\s*(?:(?:la|le|les|l['’])\s*)?[A-ZÄÖÜ]/;
+const NAMED_COMPLEMENT = /^\s+(?:de|du|des|di|d['’])\s*(?:(?:la|le|les|l['’])\s*)?\p{Lu}/u;
 
 // ---------------------------------------------------------------------------
 // Module export for tests; run as script when invoked directly.

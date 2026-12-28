@@ -174,6 +174,8 @@ t('a doctrine phrase followed by a named mandate keeps that reference', () => {
   assert.strictEqual(it.category, 'segreto-professionale-it+context');
   const elided = classify("secret professionnel, secret du mandat d'Acme", '');
   assert.strictEqual(elided.category, 'secret-professionnel-fr+context');
+  const accented = classify("secret professionnel, secret du mandat d'Émile", '');
+  assert.strictEqual(accented.category, 'secret-professionnel-fr+context');
 });
 
 t('only mandate-bearing phrases keep a named complement', () => {
