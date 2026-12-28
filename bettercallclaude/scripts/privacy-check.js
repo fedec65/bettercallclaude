@@ -380,9 +380,14 @@ function classify(content, pathHint, anyMarker) {
   if (TOPIC_PATTERNS.some((p) => p.rx.test(content))) {
     // No topic term may supply the client context — neither the matched one
     // ("client" inside "attorney-client privilege") nor another one in the
-    // same query ("attorney-client privilege under Art. 321 StGB").
+    // same query ("attorney-client privilege under Art. 321 StGB"). A phrase
+    // directly followed by a named complement ("secret du mandat de Meier")
+    // is kept: that is a real mandate reference.
     const rest = TOPIC_PATTERNS.reduce(
-      (text, p) => text.replace(new RegExp(p.rx.source, p.rx.flags + 'g'), ' '),
+      (text, p) => text.replace(
+        new RegExp(p.rx.source + '(?!\\s+(?:de|du|des|d[\'’])\\s+\\S)', p.rx.flags + 'g'),
+        ' '
+      ),
       content
     );
     if (anyMarker || hasTopicContext(rest, pathHint)) {

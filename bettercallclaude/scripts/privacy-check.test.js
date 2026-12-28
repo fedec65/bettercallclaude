@@ -165,6 +165,13 @@ t('several topic terms in one query cannot supply each other\'s context', () => 
   assert.strictEqual(r.strength, 'topic');
 });
 
+t('a doctrine phrase followed by a named mandate keeps that reference', () => {
+  assert.strictEqual(classify('secret du mandat', ''), null);
+  const r = classify('secret professionnel et secret du mandat de Meier', '');
+  assert.strictEqual(r.category, 'secret-professionnel-fr+context');
+  assert.strictEqual(r.strength, 'topic');
+});
+
 t('generic procedural words are not client context for topic terms', () => {
   assert.strictEqual(classify('secret professionnel procès pénal', ''), null);
   assert.strictEqual(classify('Berufsgeheimnis im Prozess', ''), null);
