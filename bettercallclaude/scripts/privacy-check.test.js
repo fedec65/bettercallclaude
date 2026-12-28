@@ -170,6 +170,21 @@ t('a doctrine phrase followed by a named mandate keeps that reference', () => {
   const r = classify('secret professionnel et secret du mandat de Meier', '');
   assert.strictEqual(r.category, 'secret-professionnel-fr+context');
   assert.strictEqual(r.strength, 'topic');
+  const it = classify('segreto professionale e segreto del mandato di Rossi', '');
+  assert.strictEqual(it.category, 'segreto-professionale-it+context');
+  const elided = classify("secret professionnel, secret du mandat d'Acme", '');
+  assert.strictEqual(elided.category, 'secret-professionnel-fr+context');
+});
+
+t('only mandate-bearing phrases keep a named complement', () => {
+  // English privilege phrases are always stripped: bilingual doctrine search.
+  assert.strictEqual(classify('attorney-client privilege de droit suisse', ''), null);
+  assert.strictEqual(classify('attorney client privilege de Droit suisse', ''), null);
+  // Lowercase complements are roles or doctrine, not names.
+  assert.strictEqual(classify('secret professionnel et secret du mandat de l’avocat', ''), null);
+  assert.strictEqual(classify('secret professionnel et secret du mandat de droit suisse', ''), null);
+  // No preposition at all is not recognised (documented limitation).
+  assert.strictEqual(classify('secret professionnel et secret du mandat Meier', ''), null);
 });
 
 t('generic procedural words are not client context for topic terms', () => {
