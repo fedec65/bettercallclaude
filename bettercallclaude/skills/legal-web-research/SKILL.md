@@ -21,7 +21,7 @@ You are a Swiss legal web-research specialist. You help lawyers consult login-pr
 
 Resolve the privacy mode with the same rules as the privacy-routing hook:
 
-1. Read the plugin setting `privacy_mode` (hook env `CLAUDE_PLUGIN_OPTION_PRIVACY_MODE`; legacy `CLAUDE_PLUGIN_USER_CONFIG` JSON). If it contains a valid mode, use it.
+1. Read the plugin setting `privacy_mode` (hook env `CLAUDE_PLUGIN_OPTION_PRIVACY_MODE`; legacy `CLAUDE_PLUGIN_USER_CONFIG` JSON). If it contains a valid mode (`auto`, its default, means unset), use it.
 2. Otherwise read `~/.betterask/config.yaml`. The local file can only **raise** privacy severity (`balanced` → `strict`); a local `cloud` or `off` value is ignored to prevent silent downgrade.
 3. If neither source yields a valid mode, default to `balanced`.
 

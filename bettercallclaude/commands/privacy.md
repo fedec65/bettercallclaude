@@ -17,7 +17,7 @@ When this command is invoked, manage the privacy mode setting for the Anwaltsgeh
 
 ### No arguments or `status`
 
-Resolve the effective mode the same way the hook does. First the host plugin setting: the host replaces `${user_config.privacy_mode}` with the configured option. If that placeholder shows one of `balanced` / `strict` / `cloud` / `off`, it is the active mode and it overrides the config file. If the placeholder appears literally, no host value is available (Cowork Desktop today); then read `~/.betterask/config.yaml`. If the file does not exist or has no `privacy_mode` key, the default is `balanced`.
+Resolve the effective mode the same way the hook does. First the host plugin setting: the host replaces `${user_config.privacy_mode}` with the configured option. If that placeholder shows one of `balanced` / `strict` / `cloud` / `off`, it is the active mode and it overrides the config file. If it shows `auto` (the option's default), appears literally or is empty, the user made no host choice (Cowork Desktop has no settings field at all today); then read `~/.betterask/config.yaml`. If the file does not exist or has no `privacy_mode` key, the default is `balanced`.
 
 Output the following formatted block (replace the mode and its source with the resolved values):
 
@@ -54,6 +54,8 @@ Output the following formatted block (replace the mode and its source with the r
 
   Config file:    ~/.betterask/config.yaml (balanced → strict only)
   Plugin setting: privacy_mode — Claude Code CLI: /config → BetterCallClaude
+                  (auto = use the config file; balanced/strict/cloud/off
+                  override it)
                   Cowork Desktop: no settings field for plugin options
                   exists today, so cloud/off cannot be selected there.
 

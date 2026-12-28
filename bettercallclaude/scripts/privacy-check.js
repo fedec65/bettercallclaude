@@ -227,6 +227,9 @@ const DEFAULT_MODE = 'balanced';
  * Read privacy_mode with the following precedence:
  *   1. CLAUDE_PLUGIN_OPTION_PRIVACY_MODE env var — exported by the host from the
  *      plugin's `privacy_mode` userConfig. Trusted source: any mode, incl. off.
+ *      The option's default "auto" is exported when the user never touched the
+ *      setting; it is not a mode, so it falls through to the next source and a
+ *      saved strict file stays in effect.
  *   2. CLAUDE_PLUGIN_USER_CONFIG env var (JSON, legacy Cowork Desktop shape).
  *      Trusted source, same acceptance.
  *   3. ~/.betterask/config.yaml file (set by /bettercallclaude:privacy command)
@@ -235,6 +238,7 @@ const DEFAULT_MODE = 'balanced';
  *   4. Default: 'balanced'
  */
 function resolvePrivacyMode() {
+  // "auto" (the option default) is not a mode: it means the user made no choice here.
   const option = (process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE || '').toLowerCase().trim();
   if (VALID_MODES.includes(option)) return option;
 
@@ -373,14 +377,24 @@ function classify(content, pathHint, anyMarker) {
   for (const p of STRONG_PATTERNS) {
     if (p.rx.test(content)) return { category: p.cat, strength: 'strong' };
   }
-  for (const p of TOPIC_PATTERNS) {
-    if (!p.rx.test(content)) continue;
-    // The topic term itself must not supply the client context (e.g. the
-    // word "client" inside "attorney-client privilege").
-    const rest = content.replace(new RegExp(p.rx.source, p.rx.flags + 'g'), ' ');
+  if (TOPIC_PATTERNS.some((p) => p.rx.test(content))) {
+    // No topic term may supply the client context — neither the matched one
+    // ("client" inside "attorney-client privilege") nor another one in the
+    // same query ("attorney-client privilege under Art. 321 StGB"). A phrase
+    // directly followed by a named complement ("secret du mandat de Meier")
+    // is kept: that is a real mandate reference.
+    const rest = TOPIC_PATTERNS.reduce(
+      (text, p) => text.replace(
+        new RegExp(p.rx.source + '(?!\\s+(?:de|du|des|d[\'’])\\s+\\S)', p.rx.flags + 'g'),
+        ' '
+      ),
+      content
+    );
     if (anyMarker || hasTopicContext(rest, pathHint)) {
+      const p = TOPIC_PATTERNS.find((q) => q.rx.test(content));
       return { category: anyMarker ? p.cat : p.cat + '+context', strength: 'topic' };
     }
+    // No client context: fall through so weak markers are still evaluated.
   }
   for (const p of WEAK_PATTERNS) {
     if (p.rx.test(content) && (anyMarker || hasDiscriminator(content, pathHint))) {

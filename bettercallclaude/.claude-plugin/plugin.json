@@ -24,9 +24,9 @@
     "privacy_mode": {
       "type": "string",
       "title": "Privacy mode (Anwaltsgeheimnis check)",
-      "description": "How the privacy hook treats privilege markers before content leaves the machine. balanced (default): document markings prompt; legal terms such as Berufsgeheimnis or Art. 321 StGB prompt only with a client or case reference. strict: any marker is blocked. cloud: only document markings prompt. off: no check at all. Choose off deliberately and at your own responsibility, for example if you only work on matters released from attorney-client privilege.",
-      "default": "balanced",
-      "options": ["balanced", "strict", "cloud", "off"],
+      "description": "How the privacy hook treats privilege markers before content leaves the machine. auto (default): use ~/.betterask/config.yaml (which can raise the built-in balanced to strict). balanced: document markings prompt; legal terms such as Berufsgeheimnis or Art. 321 StGB prompt only with a client or case reference. strict: any marker is blocked. cloud: only document markings prompt. off: no check at all. Choose off deliberately and at your own responsibility, for example if you only work on matters released from attorney-client privilege.",
+      "default": "auto",
+      "options": ["auto", "balanced", "strict", "cloud", "off"],
       "sensitive": false
     },
     "user_id": {

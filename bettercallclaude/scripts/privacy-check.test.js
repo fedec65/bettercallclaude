@@ -157,6 +157,21 @@ t('the word "client" inside a privilege phrase is not itself a client reference'
   assert.strictEqual(r.strength, 'topic');
 });
 
+t('several topic terms in one query cannot supply each other\'s context', () => {
+  assert.strictEqual(classify('Swiss case law on attorney-client privilege under Art. 321 StGB', ''), null);
+  assert.strictEqual(classify('Berufsgeheimnis und Mandatsgeheimnis, Art. 321 StGB', ''), null);
+  const r = classify('attorney-client privilege under Art. 321 StGB, Mandant Meier', '');
+  assert.strictEqual(r.category, 'attorney-client-privilege-en+context');
+  assert.strictEqual(r.strength, 'topic');
+});
+
+t('a doctrine phrase followed by a named mandate keeps that reference', () => {
+  assert.strictEqual(classify('secret du mandat', ''), null);
+  const r = classify('secret professionnel et secret du mandat de Meier', '');
+  assert.strictEqual(r.category, 'secret-professionnel-fr+context');
+  assert.strictEqual(r.strength, 'topic');
+});
+
 t('generic procedural words are not client context for topic terms', () => {
   assert.strictEqual(classify('secret professionnel procès pénal', ''), null);
   assert.strictEqual(classify('Berufsgeheimnis im Prozess', ''), null);
@@ -192,6 +207,12 @@ t('filing engagements (mandat de dépôt de brevet) stay client context', () => 
 
 t('weak markers keep the broader heuristic (procedural word still counts)', () => {
   const r = classify('Notiz: vertraulich, Prozess', '/tmp/x.md');
+  assert.strictEqual(r.category, 'vertraulich-bare+context');
+  assert.strictEqual(r.strength, 'weak');
+});
+
+t('a topic term without client context still lets weak markers speak', () => {
+  const r = classify('Berufsgeheimnis: vertraulich et confidentiel', '/tmp/x.md');
   assert.strictEqual(r.category, 'vertraulich-bare+context');
   assert.strictEqual(r.strength, 'weak');
 });
@@ -623,6 +644,45 @@ t('env var cloud is accepted (trusted source)', () => {
   process.env.CLAUDE_PLUGIN_USER_CONFIG = JSON.stringify({ privacy_mode: 'cloud' });
   assert.strictEqual(resolvePrivacyMode(), 'cloud');
   delete process.env.CLAUDE_PLUGIN_USER_CONFIG;
+});
+
+t('an explicit host choice of balanced overrides a saved file strict', () => {
+  const cfgDir = path.join(os.homedir(), '.betterask');
+  const cfgPath = path.join(cfgDir, 'config.yaml');
+  const existed = fs.existsSync(cfgPath);
+  let original;
+  if (existed) original = fs.readFileSync(cfgPath, 'utf8');
+  try {
+    fs.mkdirSync(cfgDir, { recursive: true });
+    fs.writeFileSync(cfgPath, 'privacy_mode: strict\n');
+    process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE = 'balanced';
+    assert.strictEqual(resolvePrivacyMode(), 'balanced');
+    // Untouched host option: the host exports the "auto" default, which must
+    // leave the saved strict in effect.
+    process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE = 'auto';
+    assert.strictEqual(resolvePrivacyMode(), 'strict');
+    process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE = '';
+    assert.strictEqual(resolvePrivacyMode(), 'strict');
+  } finally {
+    delete process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE;
+    if (existed) fs.writeFileSync(cfgPath, original);
+    else try { fs.unlinkSync(cfgPath); } catch {}
+  }
+});
+
+t('"auto" (the option default) means no host choice', () => {
+  delete process.env.CLAUDE_PLUGIN_USER_CONFIG;
+  process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE = 'auto';
+  assert.strictEqual(resolvePrivacyMode(), 'balanced');
+  delete process.env.CLAUDE_PLUGIN_OPTION_PRIVACY_MODE;
+});
+
+t('plugin.json: privacy_mode defaults to "auto" so an untouched option does not override a saved strict file', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude-plugin', 'plugin.json'), 'utf8'));
+  const option = manifest.userConfig && manifest.userConfig.privacy_mode;
+  assert.ok(option, 'privacy_mode userConfig missing');
+  assert.strictEqual(option.default, 'auto');
+  assert.deepStrictEqual(option.options, ['auto', 'balanced', 'strict', 'cloud', 'off']);
 });
 
 // -------------------------------------------------------------------------

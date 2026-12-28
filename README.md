@@ -295,7 +295,7 @@ BetterCallClaude includes built-in Anwaltsgeheimnis (attorney-client privilege, 
 | `cloud` | Only document markings trigger confirmation. Legal terms and bare "confidential" pass without prompt. |
 | `off` | No check at all. A deliberate choice made in the plugin settings (`privacy_mode`), at the user's own responsibility. |
 
-Set the mode with `/bettercallclaude:privacy` or in the plugin settings (`privacy_mode`, Claude Code CLI: `/config`). The local config file can only raise the mode to `strict`; `cloud` and `off` are set in the plugin settings. Cowork Desktop currently has no settings field for plugin options, so there `balanced` (default) and `strict` are the available modes.
+Set the mode with `/bettercallclaude:privacy` or in the plugin settings (`privacy_mode`, Claude Code CLI: `/config`; its default `auto` means "use the config file"). The local config file can only raise the mode to `strict`; `cloud` and `off` are set in the plugin settings. Cowork Desktop currently has no settings field for plugin options, so there `balanced` (default) and `strict` are the available modes.
 
 ---
 
