@@ -172,6 +172,16 @@ t('mandate labels (Mandat, mandato) are client context for topic terms', () => {
   assert.strictEqual(it.category, 'segreto-professionale-it+context');
 });
 
+t('French court warrants (mandat d\'arrêt, de perquisition) are not client context', () => {
+  assert.strictEqual(classify("secret professionnel et mandat d'arrêt", ''), null);
+  assert.strictEqual(classify('secret professionnel et mandat d’arrêt', ''), null);
+  assert.strictEqual(classify('secret professionnel, mandat de perquisition', ''), null);
+  assert.strictEqual(classify('secret professionnel, mandats de dépôt', ''), null);
+  const r = classify('secret professionnel, mandat du client Meier', '');
+  assert.strictEqual(r.category, 'secret-professionnel-fr+context');
+  assert.strictEqual(r.strength, 'topic');
+});
+
 t('weak markers keep the broader heuristic (procedural word still counts)', () => {
   const r = classify('Notiz: vertraulich, Prozess', '/tmp/x.md');
   assert.strictEqual(r.category, 'vertraulich-bare+context');

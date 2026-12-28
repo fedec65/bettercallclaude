@@ -349,10 +349,13 @@ const DISCRIMINATOR_CONTENT = new RegExp(
 // Client, mandate or case references required before a legal TOPIC term
 // prompts. Generic procedural words (Prozess, procès, références) are not
 // enough: a search such as "secret professionnel procès pénal" names the law,
-// not a client.
+// not a client. French court warrants (mandat d'arrêt, de perquisition) are
+// "mandats" issued by a court, not a client engagement.
 const TOPIC_DISCRIMINATOR_CONTENT = new RegExp(
   '\\b(' +
-  'mandant(in|en)?|mandataire|mandante|mandatario|mandat(e|s)?|mandato' +
+  'mandant(in|en)?|mandataire|mandante|mandatario' +
+  '|mandat(e|s)?(?!\\s+(?:d[\'’](?:arr[eê]t|amener)|de\\s+(?:perquisition|d[ée]p[oô]t)))' +
+  '|mandato' +
   '|klient(in|en)?|cliente|client' +
   '|dossier|aktenzeichen|case\\s+number|numero\\s+di\\s+pratica' +
   ')\\b',
