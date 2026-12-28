@@ -6,7 +6,7 @@ BetterCallClaude is a plugin for legal professionals working in Cowork or Claude
 
 The plugin covers the full spectrum of Swiss legal work: BGE/ATF/DTF precedent research, case strategy development with risk assessment, adversarial legal analysis, compliance and data protection advisory, fiscal and corporate law expertise, real estate law, legal drafting with jurisdiction-aware templates, legal translation, and citation verification across all 26 Swiss cantons. Privacy compliance with Anwaltsgeheimnis (Art. 321 StGB) is enforced automatically through a pre-tool-use hook that detects privileged content before it leaves the local environment.
 
-**Version**: 5.0.2 -- 22 agents, 31 commands, 18 skills, 9 remote MCP servers.
+**Version**: 5.1.0 -- 22 agents, 31 commands, 18 skills, 9 remote MCP servers.
 
 > Love BetterCallClaude? Support the project — [**Buy me a coffee**](https://buymeacoffee.com/federicocesconi) ☕
 
@@ -104,7 +104,7 @@ claude --plugin-dir bettercallclaude/
 | `/bettercallclaude:start` | Welcome and first-use onboarding -- checks MCP connectivity, guides playbook creation, shows usage examples tailored to your profile. |
 | `/bettercallclaude:setup` | Check status for all 9 remote MCP servers. |
 | `/bettercallclaude:doctor` | Diagnose MCP server connectivity -- tests each server, reports status and impact in plain language, suggests fixes. |
-| `/bettercallclaude:privacy` | View or change the BetterCallClaude privacy mode (strict/balanced/cloud). |
+| `/bettercallclaude:privacy` | View or change the BetterCallClaude privacy mode (strict/balanced/cloud/off). |
 
 ### Usage examples
 
@@ -456,13 +456,16 @@ A `PreToolUse` hook monitors outgoing tool calls for patterns that indicate priv
 
 When privileged content is detected, the hook returns an `ask` decision that prompts the user for confirmation before the tool call proceeds. This prevents accidental disclosure of attorney-client privileged material through external API calls.
 
-The privacy system supports three modes:
+The privacy system supports four modes:
 
 | Mode | Behavior |
 |------|----------|
-| `strict` | Privileged or indeterminate content is denied before remote use; public operations may continue. Optional local Ollama processing preferred if built and registered manually. |
-| `balanced` | Privileged content triggers confirmation. Non-privileged content processed normally. |
-| `cloud` | Standard cloud processing with privacy hook active for explicit privilege markers only. |
+| `strict` | Any privilege marker (document marking, legal term or bare "confidential") is denied before remote use, with or without a client reference. Optional local Ollama processing preferred if built and registered manually. |
+| `balanced` | Document markings ("streng vertraulich", "privileged and confidential") trigger confirmation. Legal terms such as "Berufsgeheimnis" or "Art. 321 StGB" and bare "confidential" trigger confirmation only when a client, mandate or case reference is present. Case-law research runs without prompts. |
+| `cloud` | Only document markings trigger confirmation. Legal terms and bare "confidential" pass without prompt. |
+| `off` | No check at all. A deliberate choice made in the plugin settings (`privacy_mode`), at the user's own responsibility. |
+
+Set the mode with `/bettercallclaude:privacy` or in the plugin settings (`privacy_mode`, Claude Code CLI: `/config`; its default `auto` means "use the config file"). The local config file can only raise the mode to `strict`; `cloud` and `off` are set in the plugin settings. Cowork Desktop currently has no settings field for plugin options, so there `balanced` (default) and `strict` are the available modes.
 
 ---
 
