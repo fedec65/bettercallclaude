@@ -176,10 +176,18 @@ t('French court warrants (mandat d\'arrêt, de perquisition) are not client cont
   assert.strictEqual(classify("secret professionnel et mandat d'arrêt", ''), null);
   assert.strictEqual(classify('secret professionnel et mandat d’arrêt', ''), null);
   assert.strictEqual(classify('secret professionnel, mandat de perquisition', ''), null);
-  assert.strictEqual(classify('secret professionnel, mandats de dépôt', ''), null);
+  assert.strictEqual(classify("secret professionnel, mandat d'amener", ''), null);
   const r = classify('secret professionnel, mandat du client Meier', '');
   assert.strictEqual(r.category, 'secret-professionnel-fr+context');
   assert.strictEqual(r.strength, 'topic');
+});
+
+t('filing engagements (mandat de dépôt de brevet) stay client context', () => {
+  const r = classify('Secret professionnel : mandat de dépôt de brevet pour Acme SA', '/tmp/note.md');
+  assert.strictEqual(r.category, 'secret-professionnel-fr+context');
+  assert.strictEqual(r.strength, 'topic');
+  // Ambiguous on its own: errs on the side of asking.
+  assert.strictEqual(classify('secret professionnel, mandat de dépôt', '').strength, 'topic');
 });
 
 t('weak markers keep the broader heuristic (procedural word still counts)', () => {
