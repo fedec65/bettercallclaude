@@ -148,7 +148,7 @@ Before sending any content to a cloud service, remove or replace:
 
 ## Privacy Configuration
 
-The mode is resolved in this order: the host plugin setting `privacy_mode` (exported to the hook as `CLAUDE_PLUGIN_OPTION_PRIVACY_MODE`; legacy Cowork `CLAUDE_PLUGIN_USER_CONFIG` JSON), then `~/.betterask/config.yaml`, then the default `balanced`. The config file can only **raise** the mode to `strict`; `cloud` and `off` are set in the host plugin settings (Claude Code CLI `/config`; Cowork Desktop currently has no settings field for plugin options).
+The mode is resolved in this order: the host plugin setting `privacy_mode` (exported to the hook as `CLAUDE_PLUGIN_OPTION_PRIVACY_MODE`; its default `auto` counts as no choice; legacy Cowork `CLAUDE_PLUGIN_USER_CONFIG` JSON), then `~/.betterask/config.yaml`, then the default `balanced`. The config file can only **raise** the mode to `strict`; `cloud` and `off` are set in the host plugin settings (Claude Code CLI `/config`; Cowork Desktop currently has no settings field for plugin options).
 
 ```yaml
 privacy_mode: balanced    # strict | balanced | cloud (file: strict/balanced only; off: plugin setting)
